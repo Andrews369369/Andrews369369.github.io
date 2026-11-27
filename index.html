@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andrews A | Data and AI</title>
+<meta name="description" content="Portfolio of Andrews A: LLM-powered automation and ETL.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#ffffff; --text:#0f172a; --muted:#475569; --card:#f5f8fc; --line:#dbe3ee; --accent:#1d4ed8; --on-accent:#ffffff; }
+  :root[data-theme="dark"] { --bg:#0b1220; --text:#e6edf7; --muted:#9fb0c7; --card:#121c2e; --line:#243349; --accent:#6ea8fe; --on-accent:#0b1220; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:"IBM Plex Sans",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.7; overflow-x:hidden; }
+  h1,h2,h3,.logo,.big { font-family:Manrope,system-ui,sans-serif; line-height:1.15; }
+  a { color:inherit; text-decoration:none; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+  #progress { position:fixed; top:0; left:0; height:3px; width:0; background:var(--accent); z-index:20; }
+  nav { position:sticky; top:0; z-index:10; background:var(--bg); border-bottom:1px solid var(--line); }
+  nav .wrap { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:12px; padding-bottom:12px; }
+  .logo { font-weight:700; font-size:1.15rem; }
+  .links { display:flex; align-items:center; gap:22px; font-size:.92rem; color:var(--muted); }
+  .links a:hover { color:var(--accent); }
+  button { font:inherit; font-size:.82rem; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:6px; padding:5px 12px; cursor:pointer; }
+  .hero { padding-top:72px; padding-bottom:56px; }
+  .pill { display:inline-flex; align-items:center; gap:8px; font-size:.85rem; padding:5px 12px; border:1px solid var(--line); border-radius:6px; background:var(--card); }
+  .dot { width:8px; height:8px; border-radius:50%; background:#16a34a; animation:pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity:.3; } }
+  h1 { font-size:clamp(2.6rem,7.5vw,4.8rem); margin:22px 0 12px; letter-spacing:-.02em; }
+  .accent { color:var(--accent); }
+  .typing { font-family:Manrope,system-ui,sans-serif; font-size:clamp(1.15rem,3.4vw,1.6rem); min-height:1.8em; }
+  .typing::after { content:"|"; margin-left:2px; color:var(--accent); animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+  .lead { max-width:700px; color:var(--muted); font-size:1.05rem; }
+  .btns { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; }
+  .btn { padding:11px 22px; border-radius:6px; font-weight:600; border:1px solid var(--text); transition:transform .2s; }
+  .btn.main { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  .btn:hover { transform:translateY(-2px); }
+  .marquee { overflow:hidden; border-block:1px solid var(--line); padding:14px 0; background:var(--card); }
+  .track { display:flex; width:max-content; animation:scroll 32s linear infinite; font-family:Manrope,system-ui,sans-serif; color:var(--muted); white-space:nowrap; }
+  .track span { padding:0 22px; }
+  @keyframes scroll { to { transform:translateX(-50%); } }
+  section { padding-top:80px; scroll-margin-top:30px; }
+  h2 { font-size:clamp(1.8rem,4vw,2.4rem); margin:0 0 8px; }
+  .sub { color:var(--muted); max-width:660px; margin:0 0 28px; }
+  .two { display:grid; grid-template-columns:3fr 2fr; gap:36px; }
+  .two p { margin-top:0; }
+  .facts { margin:0; border-top:1px solid var(--line); }
+  .facts div { padding:12px 0; border-bottom:1px solid var(--line); }
+  .facts dt { font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+  .facts dd { margin:2px 0 0; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .card { min-width:0; padding:24px; background:var(--card); border:1px solid var(--line); border-radius:10px; transition:transform .25s, border-color .25s, box-shadow .25s; }
+  .card:hover { transform:translateY(-3px); border-color:var(--accent); box-shadow:0 10px 24px rgba(0,0,0,.08); }
+  .card h3 { margin:0 0 8px; font-size:1.25rem; }
+  .card p, .card li { color:var(--muted); }
+  .card p { margin:0; }
+  .num { display:block; color:var(--accent); font-weight:600; font-size:.85rem; margin-bottom:6px; }
+  .project { margin-bottom:20px; }
+  .project h3 { font-size:1.55rem; }
+  .cols { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin:20px 0; }
+  .cols h4, .project h4 { margin:0 0 4px; font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); }
+  .cols ul { margin:0; padding-left:18px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chips span { font-size:.8rem; padding:3px 10px; border-radius:5px; border:1px solid var(--line); background:var(--bg); }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:8px 0 18px; font-size:.85rem; }
+  .flow b { padding:7px 13px; border-radius:6px; border:1px solid var(--line); background:var(--bg); font-weight:500; }
+  .flow i { color:var(--accent); font-style:normal; }
+  .skills { grid-template-columns:repeat(2,1fr); }
+  .skills p { margin-bottom:14px; }
+  .timeline { border-left:2px solid var(--line); padding-left:24px; }
+  .timeline > div { position:relative; margin-bottom:30px; }
+  .timeline > div::before { content:""; position:absolute; left:-31px; top:6px; width:12px; height:12px; border-radius:50%; background:var(--accent); }
+  .timeline h3 { margin:0; }
+  .timeline small { color:var(--accent); font-weight:600; }
+  .timeline p, .timeline ul { margin:6px 0 0; color:var(--muted); }
+  .cta { margin-top:80px; padding:48px 28px; border-radius:10px; background:var(--card); border:1px solid var(--line); text-align:center; }
+  .cta p { color:var(--muted); max-width:560px; margin:0 auto; }
+  .cta .btns { justify-content:center; }
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:40px 20px; }
+  .js .reveal { opacity:0; transform:translateY(24px); transition:opacity .6s, transform .6s; }
+  .js .reveal.in { opacity:1; transform:none; }
+  @media (max-width:760px) { .two, .grid, .skills, .cols { grid-template-columns:1fr; } .links a { display:none; } }
+  @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
+  /* project cards */
+  #projects { counter-reset:project; }
+  .project { counter-increment:project; position:relative; overflow:hidden; padding:34px; margin-bottom:28px; border-radius:16px; border-top:5px solid var(--accent); box-shadow:0 6px 20px rgba(15,23,42,.06); }
+  .project:hover { box-shadow:0 18px 40px rgba(29,78,216,.16); }
+  .project::after { content:counter(project,decimal-leading-zero); position:absolute; top:14px; right:26px; font:800 4.6rem/1 Manrope,system-ui,sans-serif; color:var(--accent); opacity:.1; pointer-events:none; }
+  .project .num { display:inline-block; padding:4px 12px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-size:.75rem; letter-spacing:.06em; text-transform:uppercase; margin-bottom:14px; }
+  .project h3 { font-size:clamp(1.35rem,3vw,1.8rem); padding-right:80px; }
+  .project > p { font-size:1.06rem; }
+  .project .cols { gap:14px; margin:24px 0; }
+  .project .cols > div { padding:18px 20px; background:var(--bg); border:1px solid var(--line); border-radius:12px; }
+  .project .cols > div:last-child { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 9%,var(--bg)); }
+  .project .cols > div:last-child p { color:var(--text); font-weight:500; }
+  .project .cols h4 { padding-bottom:10px; margin-bottom:12px; border-bottom:1px solid var(--line); }
+  .project .cols ul { list-style:none; padding:0; }
+  .project .cols li { position:relative; padding-left:20px; margin-bottom:8px; line-height:1.55; }
+  .project .cols li::before { content:""; position:absolute; left:0; top:.5em; width:8px; height:8px; border-radius:2px; background:var(--accent); }
+  .project .chips { padding-top:20px; border-top:1px dashed var(--line); }
+  .project .chips span { border-radius:999px; padding:4px 13px; font-weight:500; color:var(--accent); border-color:color-mix(in srgb,var(--accent) 30%,transparent); background:color-mix(in srgb,var(--accent) 8%,transparent); }
+  @media (max-width:760px) { .project { padding:24px 18px; } .project::after { font-size:3rem; right:16px; } .project h3 { padding-right:0; } }
+  .cta .mailline { margin-top:18px; }
+  .mailline button { margin-left:8px; }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top">Andrews A<span class="accent">.</span></a>
+    <div class="links">
+      <a href="#about">About</a>
+      <a href="#services">What I do</a>
+      <a href="#projects">Projects</a>
+      <a href="#skills">Skills</a>
+      <a href="#journey">Journey</a>
+      <a href="#contact">Contact</a>
+      <button id="theme" type="button">Dark mode</button>
+    </div>
+  </div>
+</nav>
+
+<header class="wrap hero" id="top">
+  <span class="pill"><span class="dot"></span> Open to full-time and freelance work</span>
+  <h1>Data and AI that<br><span class="accent">get work done.</span></h1>
+  <div class="typing" id="typing">I build AI assistants.</div>
+  <p class="lead">I'm Andrews A, based in Chennai. I connect data from systems such as Snowflake, MySQL and ServiceNow, and turn it into automations and LLM-powered assistants that help operations teams spend less time searching and more time resolving.</p>
+  <div class="btns">
+    <a class="btn main" href="#projects">View my work</a>
+    <a class="btn" href="mailto:andrews03690@gmail.com">Get in touch</a>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span>Agentic AI</span><span>RAG</span><span>Azure OpenAI</span><span>Snowflake Cortex</span><span>LangChain</span><span>Python</span><span>SQL</span><span>React</span><span>Docker</span><span>AWS</span><span>Jenkins</span>
+    <span>Agentic AI</span><span>RAG</span><span>Azure OpenAI</span><span>Snowflake Cortex</span><span>LangChain</span><span>Python</span><span>SQL</span><span>React</span><span>Docker</span><span>AWS</span><span>Jenkins</span>
+  </div>
+</div>
+
+<main class="wrap">
+  <section id="about">
+    <h2 class="reveal">About me</h2>
+    <div class="two reveal">
+      <div>
+        <p>I'm a data and AI professional with hands-on experience in ETL operations and LLM-powered automation. My work sits where data engineering, AI and application development meet.</p>
+        <p>At Flextronics, I monitored the pipelines that move data, and developed an agentic AI assistant that uses it to suggest resolutions. Seeing all three sides taught me that a smart model is only as useful as the data behind it and the workflow around it.</p>
+        <p>I like solving practical problems: a task someone repeats by hand every week, a status nobody can see until it is late, or an issue that takes too long because the context is spread across several systems.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>Location</dt><dd>Chennai, India</dd></div>
+        <div><dt>Focus</dt><dd>LLM applications and data operations</dd></div>
+        <div><dt>Education</dt><dd>B.Tech in Information Technology</dd></div>
+        <div><dt>Work type</dt><dd>Full-time and freelance</dd></div>
+        <div><dt>Availability</dt><dd>Immediate</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="services">
+    <h2 class="reveal">What I do</h2>
+    <p class="sub reveal">Three areas where I can help a team from day one.</p>
+    <div class="grid">
+      <div class="card reveal"><span class="num">01</span><h3>AI assistants</h3><p>LLM-powered tools that collect context from your systems, retrieve relevant knowledge and suggest next steps, delivered inside the tools your team already uses.</p></div>
+      <div class="card reveal"><span class="num">02</span><h3>Data pipeline operations</h3><p>Monitoring and supporting ETL jobs, tracing data from source to target, and catching processing issues before they reach the people who depend on the data.</p></div>
+      <div class="card reveal"><span class="num">03</span><h3>Automation and deployment</h3><p>Scheduled jobs that replace manual work, REST API integrations, and containerized applications running on AWS Linux servers.</p></div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2 class="reveal">Projects</h2>
+    <p class="sub reveal">Work delivered at Flextronics, described without internal data or code.</p>
+
+    <article class="card project reveal">
+      <span class="num">Agentic AI</span>
+      <h3>ResolvAI: LLM-powered agentic assistant</h3>
+      <p>An assistant that helps multiple teams reach resolutions faster by bringing issue context and AI recommendations into one place.</p>
+      <div class="cols">
+        <div><h4>Challenge</h4><p>Teams needed information from several systems before they could resolve an issue, which added effort to every case.</p></div>
+        <div><h4>What I built</h4><ul><li>An agentic service connected to Snowflake, MySQL and ServiceNow</li><li>RAG, vector search and live SQL for context</li><li>A React and Node.js dashboard embedded in ServiceNow</li></ul></div>
+        <div><h4>Result</h4><p>Real-time suggested resolutions inside the existing workflow, reducing the workload on subject matter experts.</p></div>
+      </div>
+      <h4>How it flows</h4>
+      <div class="flow"><b>Dashboard</b><i>&rarr;</i><b>REST API</b><i>&rarr;</i><b>RAG + live SQL</b><i>&rarr;</i><b>LLM</b><i>&rarr;</i><b>Suggested resolution</b></div>
+      <div class="chips"><span>Python</span><span>SQL</span><span>React</span><span>Node.js</span><span>Azure OpenAI</span><span>Snowflake Cortex</span><span>ServiceNow</span><span>AWS</span><span>Docker</span><span>Jenkins</span></div>
+    </article>
+
+    <article class="card project reveal">
+      <span class="num">React dashboard</span>
+      <h3>BIPS: Business Intelligence Performance Suite</h3>
+      <p>A code-based React dashboard that gives leads and leadership a view of how work is progressing.</p>
+      <div class="cols">
+        <div><h4>Challenge</h4><p>Leads needed visibility across data held in Snowflake, ServiceNow and MySQL.</p></div>
+        <div><h4>What I built</h4><ul><li>A React dashboard for team performance</li><li>Process load and status views</li><li>End-to-end, application-level ETL simulation</li></ul></div>
+        <div><h4>Result</h4><p>Scheduled Jenkins jobs generate reports automatically, removing manual preparation.</p></div>
+      </div>
+      <div class="chips"><span>React</span><span>Python</span><span>SQL</span><span>Snowflake</span><span>Jenkins</span></div>
+    </article>
+
+    <article class="card project reveal">
+      <span class="num">Data operations</span>
+      <h3>MDSS: Material Decision Support System</h3>
+      <p>Keeping data flowing reliably for a system that supports material decisions.</p>
+      <div class="cols">
+        <div><h4>Challenge</h4><p>Data arrived from several sources, and processing problems needed to be spotted early.</p></div>
+        <div><h4>What I did</h4><ul><li>Monitored and supported Informatica and Qlik pipelines</li><li>Built status-tracking automations</li><li>Mapped data flows with multiple teams</li></ul></div>
+        <div><h4>Result</h4><p>Streamlined data flows with better performance and scalability, and earlier warning of issues.</p></div>
+      </div>
+      <div class="chips"><span>Python</span><span>SQL</span><span>Snowflake</span><span>Informatica</span><span>Qlik</span><span>HCL Workload Automation</span></div>
+    </article>
+  </section>
+
+  <section id="skills">
+    <h2 class="reveal">Skills and tools</h2>
+    <p class="sub reveal">Grouped by how I use them.</p>
+    <div class="grid">
+      <div class="card reveal"><h3>AI and LLM</h3><p>Building assistants grounded in business data.</p><div class="chips"><span>Agentic AI</span><span>LLM integration</span><span>Azure OpenAI</span><span>Snowflake Cortex</span><span>RAG</span><span>Vector search</span><span>LangChain</span></div></div>
+      <div class="card reveal"><h3>Data and ETL</h3><p>Querying, moving and scheduling data.</p><div class="chips"><span>SQL</span><span>Snowflake (SnowSQL)</span><span>MySQL</span><span>Informatica</span><span>Qlik</span><span>HCL Workload Automation</span></div></div>
+      <div class="card reveal"><h3>Programming and web</h3><p>Services and interfaces.</p><div class="chips"><span>Python</span><span>React</span><span>React dashboards</span><span>Node.js</span><span>REST APIs</span></div></div>
+      <div class="card reveal"><h3>Platforms and DevOps</h3><p>Where the solutions run.</p><div class="chips"><span>ServiceNow (business rules)</span><span>AWS</span><span>Docker</span><span>Jenkins</span></div></div>
+      <div class="card reveal"><h3>Working style</h3><p>How I approach a task.</p><div class="chips"><span>Understand the workflow first</span><span>Automate repeat work</span><span>Work across teams</span></div></div>
+    </div>
+  </section>
+
+  <section id="journey">
+    <h2 class="reveal">My journey</h2>
+    <p class="sub reveal">Experience, education and a few milestones.</p>
+    <div class="timeline">
+      <div class="reveal">
+        <small>July 2024 to October 2026</small>
+        <h3>Business Analyst, Flextronics Technologies, Chennai</h3>
+        <ul>
+          <li>Delivered agentic AI and ETL monitoring solutions used by multiple teams.</li>
+          <li>Automated pipeline-status monitoring with Jenkins and HCL Workload Automation.</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <small>August 2020 to May 2024</small>
+        <h3>B.Tech in Information Technology</h3>
+        <p>St. Joseph's College of Engineering, Chennai. CGPA 8.3.</p>
+      </div>
+      <div class="reveal">
+        <small>Achievements</small>
+        <h3>Milestones</h3>
+        <ul>
+          <li>79 percentile in JEE Main.</li>
+          <li>BEC Vantage (B1) certification in business English.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="cta reveal" id="contact">
+    <h2>Let's work together</h2>
+    <p>Whether it is a full-time role or a freelance project in AI assistants or data automation, send me a short note about what you need.</p>
+    <div class="btns">
+      <a class="btn main" href="mailto:andrews03690@gmail.com">Email me</a>
+      <a class="btn" href="https://linkedin.com/in/andrews-a-63828b24b" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="https://github.com/Andrews369369" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <p class="mailline"><span id="addr">andrews03690@gmail.com</span> <button id="copy" type="button">Copy</button></p>
+  </div>
+</main>
+
+<footer>Andrews A &middot; Data and AI &middot; Chennai</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var btn = document.getElementById("theme");
+  function setTheme(t) {
+    root.setAttribute("data-theme", t);
+    btn.textContent = t === "dark" ? "Light mode" : "Dark mode";
+  }
+  try { setTheme(localStorage.getItem("theme") || "light"); } catch (e) { setTheme("light"); }
+  btn.addEventListener("click", function () {
+    var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    setTheme(t);
+    try { localStorage.setItem("theme", t); } catch (e) {}
+  });
+
+  if ("IntersectionObserver" in window && !still) {
+    root.classList.add("js");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+  }
+
+  var copy = document.getElementById("copy");
+  copy.addEventListener("click", function () {
+    var addr = document.getElementById("addr");
+    function fallback() {
+      var r = document.createRange(); r.selectNodeContents(addr);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      copy.textContent = "Press Ctrl+C";
+    }
+    if (!navigator.clipboard) return fallback();
+    navigator.clipboard.writeText(addr.textContent).then(function () {
+      copy.textContent = "Copied";
+      setTimeout(function () { copy.textContent = "Copy"; }, 2000);
+    }, fallback);
+  });
+
+  var bar = document.getElementById("progress");
+  window.addEventListener("scroll", function () {
+    var max = root.scrollHeight - window.innerHeight;
+    bar.style.width = (max > 0 ? window.scrollY / max * 100 : 0) + "%";
+  }, { passive: true });
+
+  if (!still) {
+    var words = ["I build AI assistants.", "I keep data pipelines running.", "I automate manual work."];
+    var el = document.getElementById("typing"), w = 0, n = words[0].length, del = true;
+    (function tick() {
+      var full = words[w];
+      n += del ? -1 : 1;
+      el.textContent = full.slice(0, n);
+      var wait = del ? 35 : 70;
+      if (!del && n === full.length) { del = true; wait = 1600; }
+      else if (del && n === 0) { del = false; w = (w + 1) % words.length; wait = 300; }
+      setTimeout(tick, wait);
+    })();
+  }
+})();
+</script>
+</body>
+</html>
