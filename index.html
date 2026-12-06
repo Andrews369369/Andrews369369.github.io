@@ -225,6 +225,14 @@ footer{padding:36px 0 50px;color:var(--muted);font:500 13px var(--mono);display:
 #projects.hm .pc{padding:24px 28px}
 #projects.hm .vis{min-height:0}
 @media (max-width:900px){.pg{grid-template-columns:1fr}.vis{min-height:300px}}
+
+.lead2{color:var(--muted);max-width:720px;margin:-18px 0 26px;font-size:17px}
+.bgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.bc{display:block;padding:26px;transition:transform .3s,border-color .3s}
+.bc:hover{transform:translateY(-4px)}
+.bc h3{font-size:24px;letter-spacing:-.02em;margin:8px 0 8px}
+.bc p{color:#b9bfc6;font-size:15.5px;margin-bottom:16px}
+@media (max-width:900px){.bgrid{grid-template-columns:1fr}.lead2{margin-top:-10px}}
 /* responsive */
 @media (max-width:900px){
  .s8,.s4{grid-column:span 12}
@@ -249,6 +257,7 @@ footer{padding:36px 0 50px;color:var(--muted);font:500 13px var(--mono);display:
  <a href="#about" data-s="about"><span>About</span></a>
  <a href="#services" data-s="services"><span>What I do</span></a>
  <a href="#projects" data-s="projects"><span>Projects</span></a>
+ <a href="#builds" data-s="builds"><span>AI builds</span></a>
  <a href="#skills" data-s="skills"><span>Skills</span></a>
  <a href="#journey" data-s="journey"><span>Journey</span></a>
  <a href="#contact" data-s="contact"><span>Contact</span></a>
@@ -257,6 +266,7 @@ footer{padding:36px 0 50px;color:var(--muted);font:500 13px var(--mono);display:
 <nav>
  <a class="logo" href="#top">Andrews A</a>
  <a class="l" href="#projects">Projects</a>
+ <a class="l" href="#builds">AI builds</a>
  <a class="l" href="#skills">Skills</a>
  <a class="l" href="#journey">Journey</a>
  <a class="cta" href="#contact">Get in touch →</a>
@@ -414,6 +424,35 @@ footer{padding:36px 0 50px;color:var(--muted);font:500 13px var(--mono);display:
 </section>
 
 <main class="wrap">
+<section id="builds">
+ <div class="tag" data-rv>AI engineering builds</div>
+ <h2 class="sec" data-rv>Small systems, built to be trusted.</h2>
+ <p class="lead2" data-rv>Four tested projects on synthetic data. They run offline without an API key and switch to a live LLM when one is set. Each ships with an evaluation report that lists what fails.</p>
+ <div class="bgrid">
+  <a class="card bc" data-rv href="https://github.com/Andrews369369/ai-engineering-projects/tree/main/rag_docqa" target="_blank" rel="noopener">
+   <div class="tag">01 · RAG</div><h3>Doc Q&amp;A with citations</h3>
+   <p>Answers from policy documents with numbered citations, and hands off to a human when the evidence is weak.</p>
+   <div class="chips"><span>Retrieval hit@3 100%</span><span>5/5 handoffs</span><span>FastAPI</span></div>
+  </a>
+  <a class="card bc" data-rv href="https://github.com/Andrews369369/ai-engineering-projects/tree/main/text_to_sql" target="_blank" rel="noopener">
+   <div class="tag">02 · Text-to-SQL</div><h3>Guarded SQL analyst</h3>
+   <p>Natural language to a table and chart behind a parser-based guard: read-only, allow-listed, PII blocked.</p>
+   <div class="chips"><span>20/20 attacks blocked</span><span>sqlglot</span><span>SQLite</span></div>
+  </a>
+  <a class="card bc" data-rv href="https://github.com/Andrews369369/ai-engineering-projects/tree/main/triage_agent" target="_blank" rel="noopener">
+   <div class="tag">03 · Agent</div><h3>Incident triage agent</h3>
+   <p>A LangGraph agent that calls tools, drafts a resolution from runbooks, and escalates by rule, with a full trace.</p>
+   <div class="chips"><span>12/12 test tickets</span><span>LangGraph</span><span>Tool calling</span></div>
+  </a>
+  <a class="card bc" data-rv href="https://github.com/Andrews369369/ai-engineering-projects/tree/main/mcp_sql_server" target="_blank" rel="noopener">
+   <div class="tag">04 · MCP and n8n</div><h3>MCP server and email workflow</h3>
+   <p>The guarded database exposed over MCP, plus an n8n email-triage workflow with an AI classifier.</p>
+   <div class="chips"><span>MCP over stdio tested</span><span>n8n</span><span>Webhook</span></div>
+  </a>
+ </div>
+ <div class="row" style="margin-top:22px" data-rv><a class="btn mag" href="https://github.com/Andrews369369/ai-engineering-projects" target="_blank" rel="noopener">View all on GitHub →</a></div>
+</section>
+
 <section id="skills">
  <div class="tag" data-rv>Skills</div>
  <h2 class="sec" data-rv>Tools I work with.</h2>
