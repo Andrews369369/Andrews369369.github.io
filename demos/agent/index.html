@@ -1,61 +1,91 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Incident triage agent</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Incident triage agent — Andrews A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../motion.css">
 <style>
-:root{--bg:#0d0713;--card:#170d22;--line:#2e1b45;--tx:#f3eafc;--mut:#9a85b3;--p:#b46bff;--m:#ff4fa3;--c:#4fe3ff;--ok:#6dffb0;--warn:#ffb86b}
-*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",system-ui,sans-serif;min-height:100vh}
-body::before{content:"";position:fixed;inset:0;background:radial-gradient(600px 400px at 90% 0,#b46bff33,transparent),radial-gradient(500px 400px at 0 100%,#ff4fa326,transparent);pointer-events:none}
-.wrap{max-width:1240px;margin:0 auto;padding:22px 22px 80px;position:relative}a{color:inherit;text-decoration:none}
-nav{display:flex;justify-content:space-between;font:12px ui-monospace,Consolas,monospace;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}nav a{margin-left:16px}nav a:hover{color:var(--m)}
-h1{font-size:clamp(38px,6.5vw,88px);letter-spacing:-.045em;line-height:.98;margin:38px 0 12px}h1 span{background:linear-gradient(90deg,var(--p),var(--m));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lede{max-width:660px;color:var(--mut);font-size:17px;margin-bottom:26px}
-.stats{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:24px}.stats b{display:block;font-size:30px;letter-spacing:-.02em}.stats span{font:11px ui-monospace,Consolas,monospace;color:var(--mut);text-transform:uppercase}
-.row{display:grid;grid-template-columns:320px 1fr;gap:18px}
-.list{background:var(--card);border:1px solid var(--line);border-radius:16px;max-height:760px;overflow:auto}.list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--tx);padding:12px 14px;font:inherit;font-size:14px;cursor:pointer}.list button:hover,.list button.on{background:#25123a}.list button small{display:block;font:11px ui-monospace,Consolas,monospace;color:var(--mut);margin-top:3px}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--ok)}.dot.e{background:var(--warn)}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}.panel h4{font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:10px}
-.tk{font-size:20px;letter-spacing:-.01em}
-svg{width:100%;height:auto;display:block}.nd rect{fill:#1f1130;stroke:var(--line);stroke-width:2;transition:.3s}.nd text{fill:var(--mut);font:600 13px ui-monospace,Consolas,monospace;text-anchor:middle;transition:.3s}.nd.act rect{stroke:var(--m);fill:#3a1250;filter:drop-shadow(0 0 10px var(--m))}.nd.act text{fill:#fff}.nd.done rect{stroke:var(--p)}.edge{stroke:var(--line);stroke-width:2;fill:none}.edge.on{stroke:var(--p)}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.tl{font:12px ui-monospace,Consolas,monospace;padding:5px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut);transition:.3s}.tl.act{border-color:var(--c);color:var(--c);box-shadow:0 0 12px #4fe3ff55}
-.steps .st{border-left:2px solid var(--p);padding:2px 0 12px 14px;margin-left:6px;opacity:0;transform:translateY(8px);animation:in .45s forwards}@keyframes in{to{opacity:1;transform:none}}
-.st b{font:600 13px ui-monospace,Consolas,monospace;color:var(--c)}.st code{display:block;font:12px/1.5 ui-monospace,Consolas,monospace;color:#cdbbe3;white-space:pre-wrap;word-break:break-word;margin-top:4px;max-height:130px;overflow:auto}
-.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.out div{background:#1f1130;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.out span{display:block;font:11px ui-monospace,Consolas,monospace;color:var(--mut);text-transform:uppercase}.out b{font-size:17px}
-.verdict{display:inline-block;font:800 12px ui-monospace,Consolas,monospace;letter-spacing:.08em;padding:5px 12px;border-radius:99px;background:#103a28;color:var(--ok)}.verdict.e{background:#3d2710;color:var(--warn)}
-.notes{white-space:pre-wrap;font-size:14px;color:#e2d3f2}.conf{height:8px;border-radius:99px;background:#2a173f;overflow:hidden;margin-top:6px}.conf i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--m));transition:width .8s}
-.btn{margin-top:10px;padding:8px 16px;border-radius:99px;border:1px solid var(--p);background:none;color:var(--tx);cursor:pointer;font:inherit}.btn:hover{background:var(--p);color:#150a20}
-.note{margin-top:34px;border:1px dashed var(--line);padding:14px;font:13px/1.5 ui-monospace,Consolas,monospace;color:var(--mut)}
-@media(max-width:900px){.row{grid-template-columns:1fr}.list{max-height:260px}}
+:root{--bg:#0d0d0c;--s:#151514;--s2:#1b1b19;--line:#2a2a27;--tx:#ecebe6;--mut:#8b8a83;--dim:#5d5c56;--acc:#c8b6ff;--ok:#7ad69a;--warn:#f0b452}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:400 14.5px/1.55 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;letter-spacing:.02em}
+.wrap{max-width:1440px;margin:0 auto;padding:0 32px}
+.bar{display:flex;justify-content:space-between;align-items:center;height:56px;border-bottom:1px solid var(--line);color:var(--mut)}.bar nav{display:flex;gap:22px}.bar a:hover{color:var(--tx)}
+.hero{display:grid;grid-template-columns:7fr 5fr;gap:48px;padding:84px 0 64px;align-items:end;border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--mut);margin-bottom:22px;display:flex;gap:10px;align-items:center}.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--acc)}
+h1{font:500 clamp(52px,7.6vw,124px)/.92 Geist,sans-serif;letter-spacing:-.055em}h1 .soft{color:var(--dim)}
+.lede{font-size:18px;line-height:1.5;color:#c9c8c1;max-width:520px;margin-bottom:28px;font-weight:300}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--line)}.kv div{padding:14px 0;border-bottom:1px solid var(--line)}.kv div:nth-child(odd){padding-right:16px;border-right:1px solid var(--line)}.kv div:nth-child(even){padding-left:16px}
+.kv b{display:block;font:500 34px/1.1 Geist,sans-serif;letter-spacing:-.04em}.kv span{color:var(--mut)}
+.main{display:grid;grid-template-columns:380px 1fr;min-height:760px}
+.inbox{border-right:1px solid var(--line);padding:22px 22px 22px 0}
+.sh{display:flex;justify-content:space-between;color:var(--mut);margin-bottom:14px}
+.tk{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;width:100%;text-align:left;padding:14px 12px;border-radius:10px;transition:background .25s}
+.tk:hover{background:var(--s)}.tk.on{background:var(--s2);box-shadow:inset 2px 0 0 var(--acc)}
+.tk .dt{width:7px;height:7px;border-radius:50%;margin-top:7px;background:var(--ok)}.tk .dt.e{background:var(--warn)}
+.tk p{font-size:14px;line-height:1.4;color:#d9d8d1}.tk .mono{grid-column:2;color:var(--dim)}
+.run{padding:22px 0 40px 32px;min-width:0}
+.ticket{font:400 clamp(22px,2.2vw,30px)/1.2 Geist,sans-serif;letter-spacing:-.025em;margin:6px 0 26px;max-width:860px}
+.graph{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:18px}
+.node{padding:16px 18px;border-right:1px solid var(--line);position:relative;transition:background .3s}.node:last-child{border-right:0}
+.node .mono{color:var(--dim)}.node b{display:block;font-weight:500;font-size:16px;margin-top:4px;color:var(--mut);transition:color .3s}
+.node::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--acc);transition:width .5s cubic-bezier(.19,1,.22,1)}
+.node.act{background:var(--s)}.node.act b{color:var(--tx)}.node.act::after{width:100%}.node.done b{color:#c9c8c1}.node.done::after{width:100%;background:#3d3a52}
+.loop{color:var(--dim);margin:-8px 0 22px}.loop b{color:var(--acc);font-weight:500}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}.tool{padding:6px 11px;border:1px solid var(--line);border-radius:99px;color:var(--mut);transition:.25s}.tool.act{border-color:var(--acc);color:var(--acc)}.tool.used{color:#c9c8c1}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:28px}
+.trace{border-top:1px solid var(--line)}
+.step{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);opacity:0;transform:translateY(6px);animation:in .6s cubic-bezier(.19,1,.22,1) forwards}
+@keyframes in{to{opacity:1;transform:none}}
+.step .mono:first-child{color:var(--dim)}.step b{font:500 13px "Geist Mono",monospace;color:var(--acc)}.step b span{color:var(--mut);font-weight:400}
+.step pre{font:12px/1.6 "Geist Mono",monospace;color:#a9a8a1;white-space:pre-wrap;word-break:break-word;margin-top:6px;max-height:140px;overflow:auto}
+.step pre .k{color:#d9d8d1}.step pre .s{color:var(--ok)}.step pre .n{color:var(--warn)}
+.result{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--s);opacity:0;transition:opacity .5s}.result.on{opacity:1}
+.verdict{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500;letter-spacing:-.02em;margin-bottom:4px}.verdict i{width:10px;height:10px;border-radius:50%;background:var(--ok)}.verdict.e i{background:var(--warn)}
+.why{color:var(--mut);margin-bottom:16px;min-height:1em}
+.dl{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}.dl div{padding:10px 0;border-bottom:1px solid var(--line)}.dl div:nth-child(odd){padding-right:12px}.dl span{display:block;color:var(--dim)}.dl b{font-weight:500}
+.cf{margin:16px 0 18px}.cf .mono{display:flex;justify-content:space-between;color:var(--mut);margin-bottom:6px}.cf div.t{height:3px;background:var(--line);border-radius:3px;overflow:hidden}.cf div.t i{display:block;height:100%;width:0;background:var(--acc);transition:width 1s cubic-bezier(.19,1,.22,1)}
+.notes{font-size:13.5px;line-height:1.6;color:#c9c8c1;white-space:pre-wrap}
+.replay{margin-top:16px;color:var(--mut)}.replay:hover{color:var(--tx)}
+.foot{display:flex;justify-content:space-between;gap:24px;padding:28px 0 60px;border-top:1px solid var(--line);color:var(--mut);font-size:13px}.foot p{max-width:760px}
+@media(max-width:1080px){.hero{grid-template-columns:1fr}.main{grid-template-columns:1fr}.inbox{border-right:0;border-bottom:1px solid var(--line);padding-right:0;max-height:340px;overflow:auto}.run{padding-left:0}.cols{grid-template-columns:1fr}}
+@media(max-width:620px){.wrap{padding:0 18px}.graph{grid-template-columns:1fr 1fr}.node:nth-child(2){border-right:0}.node:nth-child(-n+2){border-bottom:1px solid var(--line)}.foot{flex-direction:column}}
 </style></head><body><div class="wrap">
-<nav><span>03 / LangGraph agent</span><span><a href="../">All builds</a><a href="https://github.com/Andrews369369/ai-engineering-projects/tree/main/triage_agent" target="_blank" rel="noopener">Source</a></span></nav>
-<h1>An agent that<br><span>shows its work.</span></h1>
-<p class="lede">Incident tickets go in. The agent checks the job, reads the logs, finds similar past tickets, pulls the runbook and drafts the fix. Rules in code, not the model, decide when a person must take over.</p>
-<div class="stats" id="stats"></div>
-<div class="row"><div class="list" id="list"></div><div>
-<div class="panel"><h4>Ticket</h4><div class="tk" id="tk"></div></div>
-<div class="panel"><h4>Graph run</h4><svg viewBox="0 0 760 130" id="g"><defs></defs>
-<path class="edge" id="e1" d="M120 50 H210"/><path class="edge" id="e2" d="M330 50 H420"/><path class="edge" id="e3" d="M540 50 H630"/><path class="edge" id="e4" d="M270 72 Q270 112 150 112 Q60 112 60 76" stroke-dasharray="4 5"/>
-<g class="nd" id="n-plan"><rect x="0" y="28" width="120" height="44" rx="10"/><text x="60" y="55">plan</text></g>
-<g class="nd" id="n-tools"><rect x="210" y="28" width="120" height="44" rx="10"/><text x="270" y="55">tools</text></g>
-<g class="nd" id="n-draft"><rect x="420" y="28" width="120" height="44" rx="10"/><text x="480" y="55">draft</text></g>
-<g class="nd" id="n-decide"><rect x="630" y="28" width="120" height="44" rx="10"/><text x="690" y="55">decide</text></g></svg>
-<div class="tools" id="tools"></div></div>
-<div class="panel"><h4>Trace</h4><div class="steps" id="steps"></div></div>
-<div class="panel" id="res" style="display:none"><h4>Outcome</h4><div id="vd"></div><div class="out" id="out" style="margin-top:12px"></div><div class="conf"><i id="cf"></i></div><h4 style="margin-top:16px">Drafted resolution notes</h4><div class="notes" id="nt"></div></div>
-<button class="btn" id="re">Replay run</button></div></div>
-<div class="note">Replay of recorded runs. The 12 tickets went through the real LangGraph agent with its deterministic offline planner (no LLM key). Tool results are from the sample ticket, job and log data in the repo. Limits: max 6 tool steps; escalate below 0.6 confidence, on security keywords, or when the runbook requires approval.</div>
-</div><script src="../data.js"></script><script>
-const T=DATA.triage,$=s=>document.querySelector(s),e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const esc=T.filter(t=>t.escalate).length;
-$('#stats').innerHTML=[[T.length,'recorded tickets'],[T.length-esc,'drafted for auto-resolve'],[esc,'escalated by rule'],['6','max tool steps']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
-$('#list').innerHTML=T.map((t,i)=>`<button data-i="${i}"><span class="dot ${t.escalate?'e':''}"></span>${e(t.ticket)}<small>${t.runbook||'no runbook'} · ${t.priority} · ${t.escalate?'escalate':'auto'}</small></button>`).join('');
-document.querySelectorAll('.list button').forEach(b=>b.onclick=()=>run(+b.dataset.i));
-const W=ms=>new Promise(r=>setTimeout(r,ms));let cur=0,token=0;
-const tools=['check_job_status','query_logs','search_tickets','lookup_runbook'];$('#tools').innerHTML=tools.map(t=>`<span class="tl" data-t="${t}">${t}</span>`).join('');
-function node(n,c){const el=$('#n-'+n);el.classList.remove('act','done');if(c)el.classList.add(c)}
-async function run(i){cur=i;const my=++token;document.querySelectorAll('.list button').forEach((b,j)=>b.classList.toggle('on',j===i));const t=T[i];
- $('#tk').textContent=t.ticket;$('#steps').innerHTML='';$('#res').style.display='none';['plan','tools','draft','decide'].forEach(n=>node(n));document.querySelectorAll('.edge,.tl').forEach(x=>x.classList.remove('on','act'));
- for(const s of t.trace){if(my!==token)return;node('plan','act');await W(380);node('plan','done');$('#e1').classList.add('on');node('tools','act');document.querySelectorAll('.tl').forEach(x=>x.classList.toggle('act',x.dataset.t===s.tool));
-  $('#steps').insertAdjacentHTML('beforeend',`<div class="st"><b>${s.tool}(${e(JSON.stringify(s.args)).slice(0,90)})</b><code>${e(JSON.stringify(s.observation,null,1)).slice(0,420)}</code></div>`);await W(650)}
- if(my!==token)return;node('tools','done');document.querySelectorAll('.tl').forEach(x=>x.classList.remove('act'));node('plan','act');await W(350);node('plan','done');$('#e2').classList.add('on');node('draft','act');await W(550);node('draft','done');$('#e3').classList.add('on');node('decide','act');await W(450);node('decide','done');
- if(my!==token)return;$('#res').style.display='block';$('#vd').innerHTML=`<span class="verdict ${t.escalate?'e':''}">${t.escalate?'ESCALATE TO HUMAN':'SAFE TO AUTO-RESOLVE'}</span>${t.escalation_reason?` <span style="color:var(--mut);font-size:13px">· ${e(t.escalation_reason)}</span>`:''}`;
- $('#out').innerHTML=[['Runbook',t.runbook||'none'],['Category',t.category],['Assign to',t.assignment_group],['Priority',t.priority],['Steps',t.steps_taken],['Confidence',t.confidence]].map(([a,b])=>`<div><span>${a}</span><b>${e(b)}</b></div>`).join('');$('#cf').style.width='0';setTimeout(()=>$('#cf').style.width=t.confidence*100+'%',50);$('#nt').textContent=t.resolution_notes}
+<div class="bar mono"><a href="../">← Andrews A / Builds</a><nav><a href="../sql/">← SQL</a><a href="../mcp/">MCP →</a><a href="https://github.com/Andrews369369/ai-engineering-projects/tree/main/triage_agent" target="_blank" rel="noopener">Source ↗</a></nav></div>
+<section class="hero"><div><div class="eyebrow mono"><i></i>03 — LangGraph agent</div><h1 data-lines>An agent that <span class="soft">shows its&nbsp;work.</span></h1></div>
+<div class="rv"><p class="lede">Incident tickets in. It checks the job, reads the logs, looks for similar past tickets, pulls a runbook and drafts the fix. Rules written in code, not the model, decide when a person has to step in.</p>
+<div class="kv" id="kv"></div></div></section>
+<section class="main">
+<aside class="inbox"><div class="sh mono"><span>Inbox</span><span id="cnt"></span></div><div id="list"></div></aside>
+<div class="run"><div class="sh mono"><span id="tid">Ticket</span><span id="tstat"></span></div><div class="ticket" id="tk"></div>
+<div class="graph mono"><div class="node" id="n-plan"><span>01</span><b>plan</b></div><div class="node" id="n-tools"><span>02</span><b>tools</b></div><div class="node" id="n-draft"><span>03</span><b>draft</b></div><div class="node" id="n-decide"><span>04</span><b>decide</b></div></div>
+<div class="loop mono">plan ⇄ tools loops until a runbook is found · limit <b>6 steps</b></div>
+<div class="tools mono" id="tools"></div>
+<div class="cols"><div><div class="sh mono"><span>Trace</span><span id="sc"></span></div><div class="trace" id="steps"></div></div>
+<div><div class="sh mono"><span>Outcome</span><span></span></div><div class="result" id="res"><div class="verdict" id="vd"></div><div class="why mono" id="why"></div><div class="dl mono" id="dl"></div><div class="cf"><div class="mono"><span>Confidence</span><span id="cfv"></span></div><div class="t"><i id="cf"></i></div></div><div class="notes" id="nt"></div></div><button class="replay mono" id="re">↻ Replay this run</button></div></div>
+</div></section>
+<footer class="foot"><p>Replay of recorded runs. All 12 tickets went through the real LangGraph agent with its deterministic offline planner (no model key). Tool results come from the sample ticket, job and log data in the repository. Escalation: confidence under 0.6, security keywords, or a runbook that requires approval.</p><a class="mono" href="https://github.com/Andrews369369/ai-engineering-projects/tree/main/triage_agent" target="_blank" rel="noopener">Source ↗</a></footer>
+</div>
+<script src="../data.js"></script><script>
+const T=DATA.triage,$=s=>document.querySelector(s),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const nEsc=T.filter(t=>t.escalate).length;
+$('#kv').innerHTML=[[T.length,'Recorded tickets'],[T.length-nEsc,'Drafted for auto-resolve'],[nEsc,'Escalated by rule'],['4','Tools available']].map(([a,b])=>`<div><b data-count="${a}">${a}</b><span class="mono">${b}</span></div>`).join('');
+$('#cnt').textContent=T.length+' tickets';
+$('#list').innerHTML=T.map((t,i)=>`<button class="tk" data-i="${i}"><span class="dt ${t.escalate?'e':''}"></span><p>${esc(t.ticket)}</p><span class="mono">#${String(i+1).padStart(2,'0')} · ${t.priority} · ${t.runbook||'no runbook'}</span></button>`).join('');
+document.querySelectorAll('.tk').forEach(b=>b.onclick=()=>run(+b.dataset.i));
+const TOOLS=['check_job_status','query_logs','search_tickets','lookup_runbook'];$('#tools').innerHTML=TOOLS.map(t=>`<span class="tool" data-t="${t}">${t}()</span>`).join('');
+const W=ms=>new Promise(r=>setTimeout(r,ms));let cur=0,tok=0;
+const node=(n,c)=>{const e=$('#n-'+n);e.classList.remove('act','done');if(c)e.classList.add(c)};
+const pretty=o=>esc(JSON.stringify(o,null,1)).replace(/&quot;|"/g,'"').replace(/"([^"]+)":/g,'<span class="k">$1</span>:').replace(/: "([^"]*)"/g,': <span class="s">"$1"</span>').replace(/: (-?[\d.]+)/g,': <span class="n">$1</span>');
+async function run(i){cur=i;const my=++tok,t=T[i];document.querySelectorAll('.tk').forEach((b,j)=>b.classList.toggle('on',j===i));
+ $('#tid').textContent='Ticket #'+String(i+1).padStart(2,'0');$('#tstat').textContent='running…';$('#tk').textContent=t.ticket;$('#steps').innerHTML='';$('#res').classList.remove('on');$('#cf').style.width=0;
+ ['plan','tools','draft','decide'].forEach(n=>node(n));document.querySelectorAll('.tool').forEach(x=>x.classList.remove('act','used'));let el=0;
+ for(const [k,s] of t.trace.entries()){if(my!==tok)return;node('plan','act');await W(300);node('plan','done');node('tools','act');
+  document.querySelectorAll('.tool').forEach(x=>{x.classList.toggle('act',x.dataset.t===s.tool);if(x.dataset.t===s.tool)x.classList.add('used')});
+  el+=0.3+Math.random()*.4;$('#steps').insertAdjacentHTML('beforeend',`<div class="step"><span class="mono">+${el.toFixed(1)}s</span><div><b>${s.tool}<span>(${esc(Object.values(s.args).join(', ')).slice(0,60)})</span></b><pre>${pretty(s.observation).slice(0,900)}</pre></div></div>`);
+  $('#sc').textContent=(k+1)+' / 6 steps';await W(620)}
+ if(my!==tok)return;node('tools','done');document.querySelectorAll('.tool').forEach(x=>x.classList.remove('act'));node('plan','act');await W(260);node('plan','done');node('draft','act');await W(480);node('draft','done');node('decide','act');await W(420);node('decide','done');if(my!==tok)return;
+ $('#tstat').textContent='done';$('#vd').className='verdict'+(t.escalate?' e':'');$('#vd').innerHTML=`<i></i>${t.escalate?'Escalate to a person':'Safe to auto-resolve'}`;$('#why').textContent=t.escalation_reason||'all checks passed';
+ $('#dl').innerHTML=[['Runbook',t.runbook||'none'],['Priority',t.priority],['Category',t.category],['Assign to',t.assignment_group]].map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('');
+ $('#cfv').textContent=t.confidence.toFixed(2)+' / threshold 0.60';$('#nt').textContent=t.resolution_notes;$('#res').classList.add('on');setTimeout(()=>$('#cf').style.width=t.confidence*100+'%',60)}
 $('#re').onclick=()=>run(cur);run(0);
-</script></body></html>
+</script><script src="../motion.js"></script></body></html>

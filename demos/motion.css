@@ -1,0 +1,6 @@
+[data-lines] .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+[data-lines] .w>span{display:inline-block;transform:translateY(105%);transition:transform 1s cubic-bezier(.19,1,.22,1)}
+[data-lines].on .w>span{transform:none}
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .9s cubic-bezier(.19,1,.22,1),transform .9s cubic-bezier(.19,1,.22,1)}
+.js .rv.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){[data-lines] .w>span{transform:none;transition:none}.js .rv{opacity:1;transform:none;transition:none}}

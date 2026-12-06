@@ -1,21 +1,34 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI engineering builds · working demos</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Builds — Andrews A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="motion.css">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}body{background:#0b0c0e;color:#ecefe8;font:16px/1.5 "Segoe UI",system-ui,sans-serif}a{color:inherit;text-decoration:none}
-.wrap{max-width:1240px;margin:0 auto;padding:26px 22px 80px}nav{display:flex;justify-content:space-between;font:12px ui-monospace,Consolas,monospace;color:#8e949c;letter-spacing:.08em;text-transform:uppercase}nav a{margin-left:16px}nav a:hover{color:#c6f432}
-h1{font-size:clamp(40px,7vw,100px);letter-spacing:-.045em;line-height:.96;margin:44px 0 14px}h1 span{color:#c6f432}.lede{color:#8e949c;max-width:620px;font-size:18px;margin-bottom:34px}
-.g{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.c{position:relative;border-radius:22px;padding:26px;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;border:1px solid #ffffff18;transition:transform .35s}.c:hover{transform:translateY(-6px)}
-.c small{font:12px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;opacity:.75}.c h2{font-size:34px;letter-spacing:-.03em;line-height:1.05;margin:6px 0 8px}.c p{opacity:.8;max-width:420px}.c em{font-style:normal;margin-top:16px;font-weight:700}
-.c::before{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;filter:blur(2px);opacity:.9}
-.r{background:#f3ecdd;color:#1b1a17;font-family:Georgia,serif}.r::before{background:repeating-linear-gradient(0deg,#1b1a1720 0 2px,transparent 2px 9px);border-radius:0;transform:rotate(12deg)}
-.s{background:#0a1424;color:#e6edf7}.s::before{background:radial-gradient(#ffb020,transparent 65%)}
-.a{background:#170d22;color:#f3eafc}.a::before{background:conic-gradient(from 90deg,#b46bff,#ff4fa3,#4fe3ff,#b46bff);opacity:.45}
-.m{background:#04090c;color:#d9f4f2;font-family:ui-monospace,Consolas,monospace}.m::before{background:radial-gradient(#2ef2d0,transparent 62%)}
-.more{margin-top:34px;display:flex;gap:12px;flex-wrap:wrap}.more a{padding:12px 20px;border:1px solid #ffffff2a;border-radius:99px}.more a:hover{background:#c6f432;color:#0b0c0e}
-@media(max-width:760px){.g{grid-template-columns:1fr}}
-</style></head><body><div class="wrap"><nav><span>Andrews A · AI engineering builds</span><span><a href="../">Portfolio</a><a href="https://github.com/Andrews369369/ai-engineering-projects" target="_blank" rel="noopener">GitHub</a></span></nav>
-<h1>Four builds,<br><span>each its own page.</span></h1><p class="lede">Each page replays real recorded output from the code in the repository. Pick one.</p>
-<div class="g"><a class="c r" href="rag/"><small>01 · RAG</small><h2>Ask the policy. Cite the page.</h2><p>Document Q&A with citations and a human handoff when the evidence is thin.</p><em>Open →</em></a>
-<a class="c s" href="sql/"><small>02 · Text-to-SQL</small><h2>The guard reads the SQL.</h2><p>Plain English to a table and chart, with 20 of 20 attack statements blocked.</p><em>Open →</em></a>
-<a class="c a" href="agent/"><small>03 · Agent</small><h2>An agent that shows its work.</h2><p>LangGraph incident triage: tools, runbooks, and rule-based escalation.</p><em>Open →</em></a>
-<a class="c m" href="mcp/"><small>04 · MCP + n8n</small><h2>A database an AI can't misuse.</h2><p>MCP server over stdio plus an email-triage workflow for n8n.</p><em>Open →</em></a></div>
-<div class="more"><a href="../explore/">Skills &amp; MCP explorer →</a><a href="../shop/">Storefront demo →</a><a href="../dashboards/">Dashboards →</a></div></div></body></html>
+:root{--bg:#0f0f0e;--tx:#ecebe6;--mut:#86857e;--line:#272725;--acc:#c6f432}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--tx);font:400 15px/1.5 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}
+.mono{font-family:"Geist Mono",monospace;font-size:11.5px;letter-spacing:.03em;text-transform:uppercase}
+.wrap{max-width:1440px;margin:0 auto;padding:0 32px}
+.bar{display:flex;justify-content:space-between;align-items:center;height:56px;border-bottom:1px solid var(--line);color:var(--mut)}.bar nav{display:flex;gap:22px}.bar a:hover{color:var(--tx)}
+h1{font:500 clamp(56px,9vw,150px)/.9 Geist,sans-serif;letter-spacing:-.06em;padding:80px 0 26px}h1 em{font:italic 400 1.04em/1 "Instrument Serif",serif;letter-spacing:-.02em;color:var(--acc)}
+.lede{display:flex;justify-content:space-between;gap:24px;padding-bottom:50px;color:var(--mut);flex-wrap:wrap}.lede p{max-width:520px;font-size:17px;color:#c9c8c1}
+.list{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:80px 1.3fr 1fr 160px 40px;gap:20px;align-items:center;padding:30px 0;border-bottom:1px solid var(--line);position:relative;transition:padding .5s cubic-bezier(.19,1,.22,1)}
+.row::before{content:"";position:absolute;inset:0;background:var(--sw);transform:scaleY(0);transform-origin:bottom;transition:transform .55s cubic-bezier(.19,1,.22,1);z-index:-1}
+.row:hover{padding-left:20px;padding-right:20px;color:var(--ink,#0f0f0e)}.row:hover::before{transform:none}.row:hover .mono,.row:hover p{color:inherit;opacity:.7}
+.row h2{font:500 clamp(28px,3.4vw,52px)/1 Geist,sans-serif;letter-spacing:-.045em}.row p{color:var(--mut);font-size:14.5px}.row .ar{font-size:26px;transition:transform .4s}.row:hover .ar{transform:translateX(6px)}
+.also{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:60px 0 0;border-top:1px solid var(--line)}
+.also a{padding:26px 24px 30px 0;border-right:1px solid var(--line)}.also a+a{padding-left:24px}.also a:last-child{border-right:0}.also b{display:block;font:500 24px/1.1 Geist;letter-spacing:-.03em;margin:8px 0 6px}.also p{color:var(--mut);font-size:14px}.also a:hover b{color:var(--acc)}
+footer{padding:50px 0 40px;color:var(--mut)}
+@media(max-width:900px){.row{grid-template-columns:50px 1fr 30px}.row p,.row .tags{display:none}.also{grid-template-columns:1fr}.also a{border-right:0;border-bottom:1px solid var(--line);padding-left:0!important}}
+</style></head><body><div class="wrap">
+<div class="bar mono"><a href="../">← Andrews A</a><nav><a href="https://github.com/Andrews369369/ai-engineering-projects" target="_blank" rel="noopener">Repository ↗</a></nav></div>
+<h1 data-lines>Four AI builds, <em>shown working.</em></h1>
+<div class="lede rv"><p>Each page replays real recorded output from the code in the repository, with its own design. Pick one.</p><span class="mono">59 tests · 4 eval reports</span></div>
+<div class="list">
+<a class="row rv" href="rag/" style="--sw:#fafaf8"><span class="mono">01</span><h2>Ask the policy, cite the page</h2><p>Document Q&amp;A with citations and a human handoff.</p><span class="mono tags">RAG · FastAPI</span><span class="ar">→</span></a>
+<a class="row rv" href="sql/" style="--sw:#ffb020"><span class="mono">02</span><h2>The guard reads the SQL</h2><p>English to SQL, behind a read-only, PII-blocking guard.</p><span class="mono tags">sqlglot · SQLite</span><span class="ar">→</span></a>
+<a class="row rv" href="agent/" style="--sw:#c8b6ff"><span class="mono">03</span><h2>An agent that shows its work</h2><p>LangGraph triage with tools, runbooks and escalation rules.</p><span class="mono tags">LangGraph</span><span class="ar">→</span></a>
+<a class="row rv" href="mcp/" style="--sw:#e4e4de"><span class="mono">04</span><h2>A database an AI can't misuse</h2><p>MCP server over stdio, plus an n8n email workflow.</p><span class="mono tags">MCP · n8n</span><span class="ar">→</span></a>
+</div>
+<div class="also"><a href="../explore/" class="rv"><span class="mono">Tool</span><b>Skills &amp; MCP index →</b><p>Live search across GitHub and the MCP Registry.</p></a><a href="../shop/" class="rv"><span class="mono">Front-end</span><b>Storefront concept →</b><p>Filters, quick view and a working bag.</p></a><a href="../dashboards/" class="rv"><span class="mono">Front-end</span><b>Analytics dashboard →</b><p>Cross-filtering charts on sample data.</p></a></div>
+<footer class="mono">Andrews A · Chennai</footer>
+</div><script src="motion.js"></script></body></html>

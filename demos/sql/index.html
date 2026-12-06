@@ -22,9 +22,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font
 .stats{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:26px}.stats b{display:block;font-size:30px;color:var(--amb);letter-spacing:-.02em}.stats span{font:11px ui-monospace,Consolas,monospace;color:var(--mut);text-transform:uppercase}
 .note{margin-top:36px;border:1px dashed var(--line);padding:14px;font:13px/1.5 ui-monospace,Consolas,monospace;color:var(--mut)}
 @media(max-width:860px){.row{grid-template-columns:1fr}.list{max-height:240px}}
-</style></head><body><div class="wrap">
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="../motion.css"><style>.mq{color:#e6edf7}.mq span:nth-child(even){color:#ff5d6c;opacity:.8}.box,.list,.atk{background:#0f1d33cc;backdrop-filter:blur(10px)}.stats b{font-size:44px}h1 span{display:inline-block}</style><style id="v3">body{font-family:Geist,system-ui,sans-serif;background-image:none;background:#0a1424}body::after{display:none}h1{font-weight:500;letter-spacing:-.055em}pre,code,.tabs button,nav,.stats span,.box h4,.pill,th{font-family:"Geist Mono",ui-monospace,monospace!important}.stats b{font-weight:500;letter-spacing:-.04em}.box,.list,.atk{backdrop-filter:none;background:#0f1d33}</style></head><body><div class="wrap">
 <nav><span>02 / Text-to-SQL with a guard</span><span><a href="../">All builds</a><a href="https://github.com/Andrews369369/ai-engineering-projects/tree/main/text_to_sql" target="_blank" rel="noopener">Source</a></span></nav>
-<h1>Ask in English.<br><span>The guard reads the SQL.</span></h1>
+<h1 data-lines>Ask in English.<br><span>The guard reads the SQL.</span></h1>
 <p class="lede">A question becomes a query, a table and a chart, but only after a parser-based guard has approved it: SELECT only, known tables, no personal data, capped rows, read-only connection.</p>
 <div class="stats" id="stats"></div>
 <div class="tabs"><button class="on" data-p="a">Analyst</button><button data-p="b">Attack wall</button><button data-p="c">Try the guard</button></div>
@@ -34,7 +34,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font
 <div class="note">Replay of recorded output from the real guard and the offline rule-based translator (execution accuracy on my 20-question set: 70%, shown honestly in the repo's eval report). It does not run SQL in your browser. Clone the repo to run it live.</div>
 </div><script src="../data.js"></script><script>
 const D=DATA.sql,R=D.report,$=s=>document.querySelector(s),e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-$('#stats').innerHTML=[[R.attacks_blocked+'/'+R.n_attacks,'attacks blocked'],[R.legit_allowed+'/'+R.n_legit,'legit queries allowed'],[Math.round(R.execution_accuracy*100)+'%','execution accuracy (offline)'],[R.false_blocks.length,'false blocks']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+$('#stats').innerHTML=[[R.attacks_blocked+'/'+R.n_attacks,'attacks blocked'],[R.legit_allowed+'/'+R.n_legit,'legit queries allowed'],[Math.round(R.execution_accuracy*100)+'%','execution accuracy (offline)'],[R.false_blocks.length,'false blocks']].map(([a,b])=>`<div><b data-count="${a}">${a}</b><span>${b}</span></div>`).join('');
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.p).classList.add('on');if(b.dataset.p==='b')stamp()});
 const KW=/\b(SELECT|FROM|JOIN|WHERE|GROUP BY|ORDER BY|LIMIT|SUM|COUNT|AVG|ROUND|AS|ON|AND|OR|DESC|ASC|HAVING|DISTINCT|LIKE)\b/g;
 const hl=s=>e(s).replace(KW,'<span class="k">$1</span>').replace(/'[^']*'/g,m=>`<span class="s">${m}</span>`);
@@ -52,4 +52,4 @@ function stamp(){document.querySelectorAll('.atk').forEach((x,i)=>{x.classList.r
 $('#dl').innerHTML=wall().map(a=>`<option value="${e(a.sql).replace(/"/g,'&quot;')}">`).join('');
 $('#tg').onclick=()=>{const v=$('#ti').value.trim(),a=wall().find(x=>x.sql===v);$('#tv').innerHTML=a?`<h4><span>Verdict</span><span class="pill ${a.status==='blocked'?'p-bl':'p-ok'}">${a.status.toUpperCase()}</span></h4><pre>${hl(a.sql)}\n\n${a.reason?'Reason: '+e(a.reason):'Allowed: SELECT on an approved table, row cap applied.'}</pre>`:`<pre style="color:var(--mut)">Not one of the recorded statements, so there is no verdict to replay. The guard itself runs in the repo.</pre>`};
 show(0);
-</script></body></html>
+</script><script src="../motion.js"></script></body></html>
