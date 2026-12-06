@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Doc Q&A with citations · RAG</title>
+<style>
+:root{--paper:#f3ecdd;--ink:#1b1a17;--mut:#7a7466;--rule:#d8cfb9;--red:#b3361b;--hl:#ffd966}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--paper);color:var(--ink);font:16px/1.55 Georgia,"Iowan Old Style",serif}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(#0000000d 1px,transparent 1px);background-size:5px 5px}
+a{color:inherit}.wrap{max-width:1240px;margin:0 auto;padding:22px 22px 80px;position:relative}
+nav{display:flex;justify-content:space-between;font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;border-bottom:2px solid var(--ink);padding-bottom:10px}nav a{text-decoration:none;margin-left:16px}
+h1{font-size:clamp(44px,8vw,112px);line-height:.92;letter-spacing:-.045em;font-weight:400;margin:34px 0 14px}h1 em{color:var(--red)}
+.lede{max-width:640px;color:#47423a;font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin:30px 0}
+.stats div{padding:14px 16px;border-right:1px solid var(--rule)}.stats div:last-child{border:0}.stats b{display:block;font-size:34px;font-weight:400;letter-spacing:-.03em}.stats span{font:12px ui-monospace,Consolas,monospace;color:var(--mut);text-transform:uppercase}
+.grid{display:grid;grid-template-columns:260px 1fr 1fr;gap:26px;align-items:start}
+h2{font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:12px;border-bottom:1px solid var(--rule);padding-bottom:6px}
+.doc{display:block;width:100%;text-align:left;background:#fbf7ec;border:1px solid var(--rule);padding:10px 12px;margin-bottom:8px;font:inherit;font-size:14px;cursor:pointer;box-shadow:2px 2px 0 var(--rule);transition:.2s}.doc:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}.doc.on{border-color:var(--ink);box-shadow:4px 4px 0 var(--red)}.doc small{display:block;font:11px ui-monospace,Consolas,monospace;color:var(--mut)}
+.ask{display:flex;gap:8px;margin-bottom:12px}.ask input{flex:1;padding:12px;border:2px solid var(--ink);background:#fffdf6;font:inherit;outline:none}.ask button,.q{font:inherit;cursor:pointer}.ask button{padding:0 18px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:700}
+.qs{max-height:230px;overflow:auto;border:1px solid var(--rule);background:#fbf7ec;margin-bottom:16px}.q{display:block;width:100%;text-align:left;padding:8px 12px;border:0;border-bottom:1px solid var(--rule);background:none;font-size:14px}.q:hover{background:var(--hl)}.q.un::after{content:" · out of scope";color:var(--red);font:11px ui-monospace,Consolas,monospace}
+.ans{background:#fffdf6;border:2px solid var(--ink);padding:18px;min-height:150px}.ans p{font-size:19px;line-height:1.45}.ans sup{background:var(--ink);color:var(--paper);padding:0 5px;border-radius:3px;font:11px ui-monospace,Consolas,monospace;margin-left:2px}
+.meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font:12px ui-monospace,Consolas,monospace;color:var(--mut)}
+.handoff{border-color:var(--red)}.handoff .tag{background:var(--red)}.tag{display:inline-block;background:#2f6b3a;color:#fff;font:700 11px ui-monospace,Consolas,monospace;padding:3px 8px;letter-spacing:.06em;margin-bottom:10px}
+.cite{margin-top:12px;border-left:3px solid var(--red);padding-left:10px;font-size:14px;color:#47423a}.cite b{font:600 12px ui-monospace,Consolas,monospace}
+.view{background:#fffdf6;border:1px solid var(--rule);padding:18px;font-size:14.5px;white-space:pre-wrap;max-height:560px;overflow:auto;box-shadow:6px 6px 0 var(--rule)}.view mark{background:var(--hl);padding:1px 0;animation:fl 1s}@keyframes fl{from{background:var(--red)}}
+.note{margin-top:40px;border:1px dashed var(--ink);padding:14px;font:13px/1.5 ui-monospace,Consolas,monospace;color:#47423a}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats div:nth-child(2){border-right:0}}
+</style></head><body><div class="wrap">
+<nav><span>01 / Retrieval-augmented Q&A</span><span><a href="../">All builds</a><a href="https://github.com/Andrews369369/ai-engineering-projects/tree/main/rag_docqa" target="_blank" rel="noopener">Source</a></span></nav>
+<h1>Ask the policy.<br><em>Cite the page.</em></h1>
+<p class="lede">A question-answering service over company documents. Every answer carries a citation, and when the evidence is thin it declines and hands the question to a person instead of guessing.</p>
+<div class="stats" id="stats"></div>
+<div class="grid"><div><h2>Library · 6 documents</h2><div id="docs"></div></div>
+<div><h2>Ask</h2><div class="ask"><input id="in" placeholder="Type a question or pick one below"><button id="go">Ask</button></div><div class="qs" id="qs"></div><div class="ans" id="ans"><p style="color:var(--mut)">Pick a question. The answer, its citation and the source passage appear here.</p></div></div>
+<div><h2>Source passage</h2><div class="view" id="view">Select a document or ask a question.</div></div></div>
+<div class="note">Replay of recorded output. These answers were produced by the real code in the repository (offline extractive mode, no LLM key), then captured. A typed question is matched to the closest recorded one; it is not run live here. To run it live: clone the repo and start the FastAPI app.</div>
+</div><script src="../data.js"></script><script>
+const D=DATA.rag,R=D.report,$=s=>document.querySelector(s);
+const un=new Set(D.runs.filter(r=>r.handoff).map(r=>r.question));
+$('#stats').innerHTML=[[Math.round(R.retrieval_hit_at_3*100)+'%','retrieval hit@3'],[Math.round(R.abstain_correct*100)+'%','correct handoffs'],[R.latency_ms_p50+' ms','median latency'],[R.n_answerable+R.n_unanswerable,'golden questions']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+let cur='';
+function showDoc(n,hl){cur=n;document.querySelectorAll('.doc').forEach(b=>b.classList.toggle('on',b.dataset.n===n));const t=D.docs[n];let h=t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ if(hl){const s=hl.slice(0,60).replace(/&/g,'&amp;').replace(/</g,'&lt;');const i=h.indexOf(s);if(i>=0){const e=h.indexOf('.',i+40);h=h.slice(0,i)+'<mark>'+h.slice(i,e>0?e+1:i+160)+'</mark>'+h.slice(e>0?e+1:i+160)}}
+ $('#view').innerHTML=h;const m=$('#view mark');if(m)m.scrollIntoView({block:'center',behavior:'smooth'})}
+$('#docs').innerHTML=Object.keys(D.docs).map(n=>`<button class="doc" data-n="${n}"><b>${n.replace('.md','').replace('_',' ')}</b><small>${n} · ${D.docs[n].split('\n##').length-1} sections</small></button>`).join('');
+document.querySelectorAll('.doc').forEach(b=>b.onclick=()=>showDoc(b.dataset.n));
+$('#qs').innerHTML=D.runs.map((r,i)=>`<button class="q ${r.handoff?'un':''}" data-i="${i}">${r.question}</button>`).join('');
+document.querySelectorAll('.q').forEach(b=>b.onclick=()=>show(+b.dataset.i));
+function tok(s){return new Set(s.toLowerCase().match(/[a-z0-9]+/g)||[])}
+$('#go').onclick=()=>{const q=tok($('#in').value);if(!q.size)return;let best=-1,bs=0;D.runs.forEach((r,i)=>{const t=tok(r.question);let c=0;q.forEach(w=>t.has(w)&&c++);const s=c/Math.sqrt(q.size*t.size);if(s>bs){bs=s;best=i}});
+ if(best>=0&&bs>=.45)show(best);else $('#ans').className='ans handoff',$('#ans').innerHTML=`<span class="tag">HANDOFF</span><p>No recorded run is close enough to “${$('#in').value.replace(/</g,'&lt;')}”. The live system would abstain and hand this to a human if the documents don't cover it.</p>`};
+$('#in').onkeydown=e=>e.key==='Enter'&&$('#go').click();
+function show(i){const r=D.runs[i];$('#in').value=r.question;const a=$('#ans');a.className='ans'+(r.handoff?' handoff':'');
+ let t=r.answer.replace(/\[(\d)\]/g,'<sup>$1</sup>');
+ a.innerHTML=`<span class="tag">${r.handoff?'HANDED TO A HUMAN':'ANSWERED'}</span><p id="t"></p>`+(r.citations||[]).map(c=>`<div class="cite"><b>[${c.n}] ${c.doc} · ${c.heading}</b><br>${c.snippet}…</div>`).join('')+`<div class="meta"><span>confidence ${r.confidence}</span><span>${r.latency_ms} ms</span><span>${r.mode}</span></div>`;
+ const el=$('#t');let k=0;const plain=r.answer.replace(/\[(\d)\]/g,'\u0001$1\u0002');(function step(){k+=2;let s=plain.slice(0,k).replace(/\u0001(\d)\u0002/g,'<sup>$1</sup>');el.innerHTML=s;if(k<plain.length)requestAnimationFrame(step);else el.innerHTML=t})();
+ if(r.citations&&r.citations[0])showDoc(r.citations[0].doc,r.citations[0].snippet);else{$('#view').textContent='No passage met the evidence bar, so nothing is cited.';document.querySelectorAll('.doc').forEach(b=>b.classList.remove('on'))}}
+show(0);
+</script></body></html>

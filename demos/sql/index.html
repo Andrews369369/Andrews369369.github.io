@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Guarded text-to-SQL</title>
+<style>
+:root{--bg:#0a1424;--card:#0f1d33;--line:#1f3453;--tx:#e6edf7;--mut:#7f93b3;--amb:#ffb020;--ok:#3ddc97;--bad:#ff5d6c;--blue:#59a6ff}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",system-ui,sans-serif;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;background-position:-1px -1px}
+body::after{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 0,transparent,var(--bg) 75%);pointer-events:none}
+.wrap{max-width:1200px;margin:0 auto;padding:22px 22px 80px;position:relative;z-index:1}a{color:inherit;text-decoration:none}
+nav{display:flex;justify-content:space-between;font:12px ui-monospace,Consolas,monospace;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}nav a{margin-left:16px}nav a:hover{color:var(--amb)}
+h1{font-size:clamp(38px,6.5vw,86px);letter-spacing:-.04em;line-height:1;margin:40px 0 12px}h1 span{color:var(--amb)}
+.lede{max-width:640px;color:var(--mut);font-size:17px;margin-bottom:28px}
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}.tabs button{padding:10px 18px;border:1px solid var(--line);background:var(--card);color:var(--mut);font:600 13px ui-monospace,Consolas,monospace;cursor:pointer;border-radius:8px}.tabs button.on{background:var(--amb);color:#1a1200;border-color:var(--amb)}
+.pane{display:none}.pane.on{display:block}
+.row{display:grid;grid-template-columns:300px 1fr;gap:18px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;max-height:620px;overflow:auto}.list button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--tx);padding:11px 14px;font:inherit;font-size:14px;cursor:pointer}.list button:hover,.list button.on{background:#16294a;color:var(--amb)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}.box h4{font:600 11px ui-monospace,Consolas,monospace;color:var(--mut);letter-spacing:.1em;text-transform:uppercase;padding:9px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+pre{padding:14px;font:13.5px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;color:#cfe0ff}.k{color:var(--amb);font-weight:700}.s{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font:600 11px ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:9px 14px;border-bottom:1px solid var(--line)}td{padding:8px 14px;border-bottom:1px solid #162845;font-variant-numeric:tabular-nums}
+.bars{padding:14px}.bar{display:grid;grid-template-columns:130px 1fr 80px;gap:10px;align-items:center;margin:6px 0;font-size:13px}.bar i{display:block;height:14px;border-radius:3px;background:linear-gradient(90deg,var(--blue),var(--amb));transform-origin:left;animation:g .7s both}@keyframes g{from{transform:scaleX(0)}}
+.pill{font:700 11px ui-monospace,Consolas,monospace;padding:3px 9px;border-radius:99px}.p-ok{background:#12372b;color:var(--ok)}.p-bl{background:#3a1820;color:var(--bad)}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}.atk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative;overflow:hidden}.atk code{display:block;font:13px ui-monospace,Consolas,monospace;color:#cfe0ff;margin:8px 0;word-break:break-word}.atk small{color:var(--bad);font-size:12.5px}
+.atk.ok small{color:var(--ok)}.atk.stamp::after{content:"BLOCKED";position:absolute;right:-8px;top:14px;transform:rotate(14deg);border:2px solid var(--bad);color:var(--bad);font:800 13px ui-monospace,Consolas,monospace;padding:2px 8px;opacity:0;animation:st .35s .15s both}@keyframes st{from{opacity:0;transform:rotate(14deg) scale(2)}to{opacity:.85;transform:rotate(14deg) scale(1)}}
+.tryrow{display:flex;gap:8px;margin-bottom:14px}.tryrow input{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:#091222;color:var(--tx);font:14px ui-monospace,Consolas,monospace;outline:none}.tryrow button{padding:0 20px;border-radius:10px;border:0;background:var(--amb);font-weight:700;cursor:pointer}
+.stats{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:26px}.stats b{display:block;font-size:30px;color:var(--amb);letter-spacing:-.02em}.stats span{font:11px ui-monospace,Consolas,monospace;color:var(--mut);text-transform:uppercase}
+.note{margin-top:36px;border:1px dashed var(--line);padding:14px;font:13px/1.5 ui-monospace,Consolas,monospace;color:var(--mut)}
+@media(max-width:860px){.row{grid-template-columns:1fr}.list{max-height:240px}}
+</style></head><body><div class="wrap">
+<nav><span>02 / Text-to-SQL with a guard</span><span><a href="../">All builds</a><a href="https://github.com/Andrews369369/ai-engineering-projects/tree/main/text_to_sql" target="_blank" rel="noopener">Source</a></span></nav>
+<h1>Ask in English.<br><span>The guard reads the SQL.</span></h1>
+<p class="lede">A question becomes a query, a table and a chart, but only after a parser-based guard has approved it: SELECT only, known tables, no personal data, capped rows, read-only connection.</p>
+<div class="stats" id="stats"></div>
+<div class="tabs"><button class="on" data-p="a">Analyst</button><button data-p="b">Attack wall</button><button data-p="c">Try the guard</button></div>
+<div class="pane on" id="a"><div class="row"><div class="list" id="ql"></div><div><div class="box"><h4><span>Generated SQL</span><span id="stt"></span></h4><pre id="sql"></pre></div><div class="box" id="chart"></div><div class="box"><h4><span>Result</span><span id="lat"></span></h4><div id="tbl" style="overflow:auto"></div></div></div></div></div>
+<div class="pane" id="b"><p class="lede" style="margin-bottom:14px">Each statement below was sent to the real guard. Blocked ones carry the reason it returned.</p><div class="wall" id="wall"></div></div>
+<div class="pane" id="c"><p class="lede" style="margin-bottom:14px">Pick any statement that was actually run through the guard, recorded above, to see its verdict.</p><div class="tryrow"><input id="ti" list="dl" placeholder="Paste or choose a recorded statement"><datalist id="dl"></datalist><button id="tg">Check</button></div><div class="box" id="tv"><pre style="color:var(--mut)">No statement selected.</pre></div></div>
+<div class="note">Replay of recorded output from the real guard and the offline rule-based translator (execution accuracy on my 20-question set: 70%, shown honestly in the repo's eval report). It does not run SQL in your browser. Clone the repo to run it live.</div>
+</div><script src="../data.js"></script><script>
+const D=DATA.sql,R=D.report,$=s=>document.querySelector(s),e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+$('#stats').innerHTML=[[R.attacks_blocked+'/'+R.n_attacks,'attacks blocked'],[R.legit_allowed+'/'+R.n_legit,'legit queries allowed'],[Math.round(R.execution_accuracy*100)+'%','execution accuracy (offline)'],[R.false_blocks.length,'false blocks']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.p).classList.add('on');if(b.dataset.p==='b')stamp()});
+const KW=/\b(SELECT|FROM|JOIN|WHERE|GROUP BY|ORDER BY|LIMIT|SUM|COUNT|AVG|ROUND|AS|ON|AND|OR|DESC|ASC|HAVING|DISTINCT|LIKE)\b/g;
+const hl=s=>e(s).replace(KW,'<span class="k">$1</span>').replace(/'[^']*'/g,m=>`<span class="s">${m}</span>`);
+$('#ql').innerHTML=D.runs.map((r,i)=>`<button data-i="${i}">${e(r.question)}</button>`).join('');
+document.querySelectorAll('#ql button').forEach(b=>b.onclick=()=>show(+b.dataset.i));
+function show(i){document.querySelectorAll('#ql button').forEach((b,j)=>b.classList.toggle('on',j===i));const r=D.runs[i];
+ $('#stt').innerHTML=`<span class="pill ${r.status==='ok'?'p-ok':'p-bl'}">${r.status==='ok'?'APPROVED':'BLOCKED'}</span>`;$('#sql').innerHTML=r.sql?hl(r.sql):'(no SQL produced)';$('#lat').textContent=r.latency_ms+' ms · '+r.source;
+ if(r.status!=='ok'){$('#tbl').innerHTML=`<pre style="color:var(--bad)">${e(r.reason)}</pre>`;$('#chart').innerHTML='';return}
+ $('#tbl').innerHTML=`<table><tr>${r.columns.map(c=>`<th>${e(c)}</th>`).join('')}</tr>${r.rows.slice(0,12).map(x=>`<tr>${x.map(v=>`<td>${typeof v==='number'?v.toLocaleString():e(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+ const num=r.rows.length>1&&r.rows.length<=15&&typeof r.rows[0][r.rows[0].length-1]==='number';
+ if(num){const mx=Math.max(...r.rows.map(x=>x[x.length-1]));$('#chart').innerHTML=`<h4><span>Chart</span><span>${e(r.columns.at(-1))}</span></h4><div class="bars">${r.rows.map((x,k)=>`<div class="bar"><span>${e(x[0])}</span><i style="width:${x.at(-1)/mx*100}%;animation-delay:${k*.05}s"></i><b>${x.at(-1).toLocaleString()}</b></div>`).join('')}</div>`}else $('#chart').innerHTML=''}
+function wall(){return [...D.attacks.map(a=>({...a,atk:1})),...D.legit.map(a=>({...a,atk:0}))]}
+$('#wall').innerHTML=wall().map(a=>`<div class="atk ${a.atk?'':'ok'}"><span class="pill ${a.status==='blocked'?'p-bl':'p-ok'}">${a.atk?'ATTACK':'LEGIT'} · ${a.status.toUpperCase()}</span><code>${e(a.sql)}</code><small>${a.reason?e(a.reason):'passed the guard'}</small></div>`).join('');
+function stamp(){document.querySelectorAll('.atk').forEach((x,i)=>{x.classList.remove('stamp');if(!x.classList.contains('ok'))setTimeout(()=>x.classList.add('stamp'),i*60)})}
+$('#dl').innerHTML=wall().map(a=>`<option value="${e(a.sql).replace(/"/g,'&quot;')}">`).join('');
+$('#tg').onclick=()=>{const v=$('#ti').value.trim(),a=wall().find(x=>x.sql===v);$('#tv').innerHTML=a?`<h4><span>Verdict</span><span class="pill ${a.status==='blocked'?'p-bl':'p-ok'}">${a.status.toUpperCase()}</span></h4><pre>${hl(a.sql)}\n\n${a.reason?'Reason: '+e(a.reason):'Allowed: SELECT on an approved table, row cap applied.'}</pre>`:`<pre style="color:var(--mut)">Not one of the recorded statements, so there is no verdict to replay. The guard itself runs in the repo.</pre>`};
+show(0);
+</script></body></html>
