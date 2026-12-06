@@ -98,7 +98,7 @@ section{padding:90px 0}
 .g3 p{color:var(--muted);font-size:15.5px}
 /* projects stack */
 .stack{position:relative}
-.pc{position:sticky;top:calc(84px + var(--i)*18px);margin-bottom:34px;min-height:560px;padding:34px;background:var(--card);transform-origin:50% 0}
+.pc{position:relative;margin-bottom:28px;padding:34px;background:var(--card);transform-origin:50% 0}
 .pc.hi{background:var(--card-hi)}
 .ptop{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px;flex-wrap:wrap}
 .pc h3{font-size:clamp(30px,4vw,48px);letter-spacing:-.03em;line-height:1.05;margin-bottom:10px}
@@ -154,7 +154,8 @@ footer{padding:36px 0 50px;color:var(--muted);font:500 13px var(--mono);display:
 /* horizontal projects */
 .hbar{display:none;height:2px;background:var(--line);margin:0 0 22px;position:relative}
 .hbar i{position:absolute;inset:0;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
-#projects.hm{margin:0 calc(50% - 50vw);padding:100px calc(50vw - 50%) 0;overflow-x:clip;background:var(--bg);position:relative;z-index:2}
+#projects{padding-left:max(24px,calc((100vw - 1180px)/2 + 24px));padding-right:max(24px,calc((100vw - 1180px)/2 + 24px))}
+#projects.hm{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:90px;padding-bottom:30px;overflow-x:clip;background:var(--bg);position:relative;z-index:2}
 #projects.hm>.tag{display:none}
 #projects.hm .pc{padding:26px 30px}
 #projects.hm .pc h3{font-size:clamp(28px,3.4vw,40px);margin-bottom:6px}
@@ -325,6 +326,7 @@ footer{padding:36px 0 50px;color:var(--muted);font:500 13px var(--mono);display:
  </div>
 </section>
 
+</main>
 <section id="projects">
  <div class="tag" data-rv>Projects</div>
  <h2 class="sec" data-rv>Work I'm proud of.</h2>
@@ -411,6 +413,7 @@ footer{padding:36px 0 50px;color:var(--muted);font:500 13px var(--mono);display:
  </div>
 </section>
 
+<main class="wrap">
 <section id="skills">
  <div class="tag" data-rv>Skills</div>
  <h2 class="sec" data-rv>Tools I work with.</h2>
@@ -576,19 +579,19 @@ ScrollTrigger.batch("[data-rv]",{start:"top 88%",once:true,onEnter:function(b){g
 /* service cards: slight scrub tilt */
 if(innerWidth>900){$$("#services .card").forEach(function(c,i){gsap.fromTo(c,{y:60+i*30},{y:0,ease:"none",scrollTrigger:{trigger:"#services",start:"top 85%",end:"center 55%",scrub:true}})})}
 
-/* projects: pinned horizontal gallery (tall desktop) / sticky stack (short desktop) / plain (phone) */
-var pcs=$$("#stack .pc"),pj=$("#projects"),track=$("#stack");
-if(innerWidth>900&&innerHeight>=640){
+/* projects: pinned horizontal gallery on roomy desktop screens only; plain stacked cards elsewhere */
+var pj=$("#projects"),track=$("#stack"),pcs=$$("#stack .pc");
+var mm=gsap.matchMedia();
+mm.add("(min-width:1000px) and (min-height:720px)",function(){
  pj.classList.add("hm");
- var dist=function(){return track.scrollWidth+track.getBoundingClientRect().left-innerWidth+28-(track._gsap?gsap.getProperty(track,"x"):0)};
+ var dist=function(){return Math.max(0,track.scrollWidth+track.getBoundingClientRect().left-gsap.getProperty(track,"x")-innerWidth+28)};
  var tw=gsap.to(track,{x:function(){return -dist()},ease:"none",scrollTrigger:{trigger:pj,start:"top top",end:function(){return "+="+dist()},pin:true,scrub:.8,anticipatePin:1,invalidateOnRefresh:true,onUpdate:function(self){gsap.set("#hb",{scaleX:self.progress})}}});
  pcs.forEach(function(c){gsap.fromTo(c,{scale:.9,opacity:.55},{scale:1,opacity:1,ease:"none",scrollTrigger:{trigger:c,containerAnimation:tw,start:"left 92%",end:"left 55%",scrub:true}})});
-}else if(innerWidth>900&&innerHeight>640){
- pcs.forEach(function(c,i){
-  if(i===pcs.length-1)return;
-  gsap.to(c,{scale:.94,opacity:.45,ease:"none",scrollTrigger:{trigger:pcs[i+1],start:"top 78%",end:"top 22%",scrub:true}});
- });
-}
+ return function(){pj.classList.remove("hm");gsap.set(pcs,{clearProps:"all"});gsap.set(track,{clearProps:"all"})};
+});
+mm.add("(max-width:999px), (max-height:719px)",function(){
+ pcs.forEach(function(c){gsap.fromTo(c,{y:50,opacity:0},{y:0,opacity:1,duration:.9,ease:"power3.out",scrollTrigger:{trigger:c,start:"top 88%",once:true}})});
+});
 
 /* timeline line draws */
 gsap.to("#tl .ln i",{scaleY:1,ease:"none",scrollTrigger:{trigger:"#tl",start:"top 70%",end:"bottom 60%",scrub:true}});
