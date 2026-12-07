@@ -7,7 +7,7 @@ A single-page demo of an AI front desk that works across **8 industries**. New l
 
 | Industry | Fictional business | What gets booked | Urgent trigger |
 |---|---|---|---|
-| Dental clinic | Northwind Dental | Appointment | Tooth pain, swelling |
+| Dental clinic | Pearlview Dental | Appointment | Tooth pain, swelling |
 | Real estate | Skyline Realty | Site visit | Loan approved, ready to move |
 | Salon & spa | Velvet Salon & Spa | Appointment | Last-minute (tonight, ASAP) |
 | Gym & fitness | PulseFit | Free trial session | Ready to join today |

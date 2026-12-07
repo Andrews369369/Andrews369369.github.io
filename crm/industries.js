@@ -9,7 +9,7 @@
  */
 window.INDUSTRIES = {
   dental: {
-    label: 'Dental clinic', icon: 'tooth', biz: 'Northwind Dental',
+    label: 'Dental clinic', icon: 'tooth', biz: 'Pearlview Dental',
     staff: 'Dr. Rao', appt: 'appointment', ac: '#1f5fbf',
     open: 10, close: 19, closed: [0], hours: 'Mon–Sat, 10 am – 7 pm',
     pitch: 'Patients message at midnight about tooth pain. The AI answers, triages and books the chair.',
@@ -30,7 +30,7 @@ window.INDUSTRIES = {
       { n: 'Karthik Raman', s: 'whatsapp', st: 'contacted', svc: 'whitening', h: 3, say: ['Hi, how much is teeth whitening? My teeth are a bit yellow'] },
       { n: 'Meera Subramanian', s: 'web', st: 'qualified', svc: 'aligners', h: 26, say: ['Website form: Interested in clear aligners. Is EMI possible?', 'Yes please, evenings are better for me'] },
       { n: 'Arjun Prakash', s: 'call', st: 'booked', svc: 'rootcanal', h: 5, call: [
-        ['Desk', 'Northwind Dental, good afternoon. How can I help?'],
+        ['Desk', 'Pearlview Dental, good afternoon. How can I help?'],
         ['Arjun', 'Hi, I have pain in my lower left tooth since two days. It hurts with anything cold.'],
         ['Desk', 'Sorry to hear that. Any swelling or fever?'],
         ['Arjun', 'No swelling. My last dentist said I might need a root canal. Can I come tomorrow?'],
