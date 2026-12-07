@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leadflow — AI lead CRM for any service business</title>
+<meta name="description" content="Concept demo of an AI lead CRM for 8 industries: unified inbox, instant AI replies, explainable lead scoring, self-booking and call summaries.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ac:#1f5fbf;--ac-t:color-mix(in srgb,var(--ac) 11%,#fff);--ac-l:color-mix(in srgb,var(--ac) 32%,#fff);--ac-d:color-mix(in srgb,var(--ac) 70%,#000);
+  --bg:#f3f2ee;--card:#fff;--line:#16202e;--soft:#e4dfd3;--tx:#16202e;--tx2:#2b2b2b;--mut:#5f5b52;--dim:#8d887c;
+  --ink:#16202e;--ink-line:#2a2a2a;--ink-tx:#f3efe6;--ink-mut:#a29d90;
+  --green:#1f9d55;--red:#e2483d;--coral:#f4d3ce;--yellow:#f1e2b9;--mint:#cfe6da;--grey:#e6e6e1;
+  --r:14px;--b:1.5px solid var(--ink);--sh:3px 3px 0 var(--ink);--sh2:5px 5px 0 var(--ink);
+  --sans:"Instrument Sans",system-ui,sans-serif;--disp:"Bricolage Grotesque","Instrument Sans",sans-serif;--mono:var(--sans);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg) radial-gradient(#d3d2cb 1px,transparent 1.2px) 0 0/20px 20px;color:var(--tx);font:400 13.5px/1.5 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+svg.i{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);height:100vh}
+
+/* ---------- sidebar */
+.side{background:var(--ink);color:var(--ink-tx);padding:14px 12px;display:flex;flex-direction:column;gap:3px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.brand{display:flex;align-items:center;gap:9px;padding:2px 6px 14px;font:800 19px var(--disp);letter-spacing:-.03em}
+.brand .lg{width:26px;height:26px;border-radius:8px;background:var(--ac);color:#fff;display:grid;place-items:center;font:800 15px var(--disp);box-shadow:2px 2px 0 #fff}
+.brand small{margin-left:auto;font:700 10px var(--sans);color:var(--ink);background:var(--yellow);border-radius:999px;padding:1px 7px;letter-spacing:.06em}
+.wsbtn{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:#1e1e1e;border:1.5px solid #333;text-align:left;width:100%;transition:border-color .15s}
+.wsbtn:hover{border-color:var(--ac)}
+.tile{width:36px;height:36px;border-radius:10px;background:var(--ac);display:grid;place-items:center;color:#fff;flex:none;border:var(--b)}
+.tile svg.i{width:18px;height:18px}
+.wsbtn .tile{border-color:var(--ink)}
+.wsbtn b{display:block;font:700 14px/1.2 var(--disp)}
+.wsbtn small{color:var(--ink-mut);font-size:12px}
+.wsbtn .chev{margin-left:auto;color:var(--ink-mut)}
+.side h6{font:700 11px var(--sans);color:#7a766c;padding:16px 8px 5px;text-transform:uppercase;letter-spacing:.1em}
+.nv{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:999px;color:#cfcabd;width:100%;text-align:left;white-space:nowrap;font-weight:500;transition:background .12s,color .12s}
+.nv:hover{color:#fff;background:#ffffff12}
+.nv.on{color:#fff;background:var(--ac);font-weight:700}
+.nv em{margin-left:auto;font-size:12px;font-style:normal;font-weight:700;color:#8d887c}
+.nv.on em{color:#fff}
+.nv em.r{color:var(--ink);background:var(--coral);border-radius:999px;padding:0 7px}
+.chan{display:flex;align-items:center;gap:9px;padding:5px 8px;color:#cfcabd;font-size:13px}
+.chan .src{width:20px;height:20px;border-radius:6px;border-color:var(--ink)}
+.chan .sw{margin-left:auto}
+.side .note{margin-top:auto;padding:12px;font-size:12px;color:var(--ink);line-height:1.45;background:var(--yellow);border-radius:12px;margin:16px 4px 4px;font-weight:500}
+
+/* ---------- main + header */
+main{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.hd{display:flex;align-items:center;gap:10px 10px;padding:18px 26px 10px;flex-wrap:wrap}
+.ttl{min-width:0;flex:1 1 300px}
+.ttl h1{font:800 34px/1.05 var(--disp);letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 0}
+.ttl h1 i{font:700 15px var(--sans);letter-spacing:0;font-style:normal;display:inline-block;vertical-align:middle;margin-left:6px;background:var(--ac);color:#fff;border:var(--b);border-radius:999px;padding:2px 11px;transform:translateY(-3px)}
+.ttl p{color:var(--mut);font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search{display:flex;align-items:center;gap:8px;background:#fff;border:var(--b);border-radius:999px;padding:7px 14px;flex:0 1 250px;min-width:120px;color:var(--mut)}
+.search:focus-within{box-shadow:var(--sh)}
+.search input{border:0;outline:0;background:none;width:100%;color:var(--tx)}
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;white-space:nowrap;border:var(--b);box-shadow:2px 2px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(1px,1px);box-shadow:0 0 0 var(--ink)}
+.btn.gh{background:#fff;color:var(--ink)}
+.btn.ai{background:var(--ac);color:#fff}
+.btn.sm{padding:5px 11px;font-size:12.5px}
+.btn.icon{padding:8px 10px}
+.livepill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--ink);border:var(--b);border-radius:999px;padding:7px 14px;background:#fff;white-space:nowrap;box-shadow:2px 2px 0 var(--ink)}
+.livepill.on{background:var(--mint)}
+.livepill .pulse{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.livepill.on .pulse{background:var(--ink);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.notice{display:flex;gap:9px;align-items:center;margin:4px 26px 10px;padding:8px 14px;font-size:12.5px;color:var(--tx2);border:1.5px dashed var(--ink);border-radius:12px;background:#fffdf7}
+.notice b{font-weight:700}
+.view{flex:1;overflow:auto;min-height:0;padding-top:8px}
+
+/* ---------- atoms */
+.sw{position:relative;width:32px;height:18px;border-radius:999px;background:#3b3a36;transition:background .12s;flex:none;border:1.5px solid var(--ink)}
+.sw::after{content:"";position:absolute;top:1.5px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .12s}
+.sw.on{background:#2f8f5b}.sw.on::after{left:15px;background:#fff}
+.lightsw .sw{background:var(--grey)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;white-space:nowrap;border:var(--b);color:var(--ink);background:#fff}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.hot{background:var(--coral)}.warm{background:var(--yellow)}.cold{background:var(--grey)}
+.tag{background:var(--bg);font-weight:600}
+.src{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;color:var(--ink);flex:none;border:var(--b)}
+.src svg.i{width:13px;height:13px;stroke-width:2.2}
+.s-whatsapp{background:#cdebd8}.s-instagram{background:#f3d3e1}.s-web{background:#d3e2f6}.s-email{background:#e0dcf3}.s-call{background:#f1e2b9}
+.av{border-radius:50%;display:grid;place-items:center;font:800 13px var(--disp);color:var(--ink);flex:none;border:var(--b)}
+.score{font:800 14px/20px var(--disp);border:var(--b);border-radius:8px;padding:0 7px;flex:none;color:var(--ink);background:var(--grey)}
+
+/* ---------- pipeline */
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(270px,1fr);gap:16px;padding:4px 26px 28px;min-height:100%;align-items:start}
+.col{border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:12px;min-height:220px;background:#ebe6da;border:1.5px solid #d9d2c2}
+.col.drop{outline:2.5px dashed var(--ink);outline-offset:-4px;background:var(--ac-t)}
+.colh{display:flex;align-items:center;gap:8px;padding:4px 4px 0}
+.colh b{font:800 16px var(--disp);letter-spacing:-.02em}
+.colh .n{font:800 12px var(--disp);background:var(--ink);color:#fff;border-radius:999px;padding:0 8px}
+.colh .v{margin-left:auto;color:var(--mut);font-weight:700;font-size:12.5px;white-space:nowrap}
+.colh .bar{width:14px;height:14px;border-radius:5px;border:var(--b)}
+.card{background:var(--card);border:var(--b);border-radius:var(--r);padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:9px;box-shadow:var(--sh);transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translate(-2px,-2px);box-shadow:var(--sh2)}
+.card.dragging{opacity:.4}
+.card.fresh{animation:fresh 1.6s ease}
+@keyframes fresh{0%{background:var(--ac-l)}100%{background:#fff}}
+.card .t{display:flex;align-items:center;gap:9px}
+.card .t .nm{flex:1;min-width:0}
+.card .t b{font:700 15px/1.2 var(--disp);letter-spacing:-.01em;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .t small{color:var(--dim);font-size:11.5px;font-weight:500}
+.card .msg{color:var(--tx2);font-size:12.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .msg i{font-style:normal;font-weight:700}
+.card .f{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.card .f .val{margin-left:auto;font:800 16px var(--disp);letter-spacing:-.02em;white-space:nowrap}
+.card .next{font-size:12.5px;color:var(--ink);background:var(--ac-t);border-radius:10px;padding:6px 9px;font-weight:500}
+.card .next span{font-weight:800}
+.card .human{background:var(--coral);font-weight:700}
+
+/* ---------- inbox */
+.inbox{display:grid;grid-template-columns:330px minmax(0,1fr);margin:0 26px 20px;border:var(--b);border-radius:18px;overflow:hidden;background:#fff;box-shadow:var(--sh);height:calc(100% - 24px)}
+.threads{border-right:var(--b);overflow:auto;background:#fffdf7}
+.th{display:flex;gap:11px;padding:12px 14px;border-bottom:1.5px solid var(--soft);cursor:pointer;align-items:flex-start}
+.th:hover{background:#f7f3ea}.th.on{background:var(--ac-t);box-shadow:inset 4px 0 0 var(--ink)}
+.th .mid{flex:1;min-width:0}
+.th .row{display:flex;gap:6px;align-items:center}
+.th .row b{font:700 14px var(--disp);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.th .row small{color:var(--dim);font-size:11.5px}
+.th p{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th .unread{width:10px;height:10px;border-radius:50%;background:var(--coral);border:var(--b);margin-top:6px}
+.pane{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%}
+.paneh{display:flex;align-items:center;gap:11px;padding:11px 16px;border-bottom:var(--b)}
+.paneh b{font:800 16px var(--disp)}.paneh small{color:var(--mut)}
+.empty{display:grid;place-items:center;height:100%;color:var(--mut);text-align:center;padding:30px}
+
+/* ---------- thread */
+.thread{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px;min-height:120px;background:var(--bg) radial-gradient(#d3d2cb 1px,transparent 1.2px) 0 0/18px 18px}
+.m{max-width:72%;display:flex;flex-direction:column;gap:4px}
+.m .bub{padding:9px 12px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word;line-height:1.5;border:var(--b);box-shadow:2px 2px 0 var(--ink)}
+.m small{font-size:11px;color:var(--mut);font-weight:500}
+.m.lead{align-self:flex-start}.m.lead .bub{background:#fff;border-bottom-left-radius:4px}
+.m.ai,.m.agent{align-self:flex-end;align-items:flex-end}
+.m.ai .bub{background:var(--ac);color:#fff;border-bottom-right-radius:4px}
+.m.agent .bub{background:var(--ink);color:#fff;border-bottom-right-radius:4px}
+.m.sys{align-self:center;max-width:92%}
+.m.sys .bub{background:var(--yellow);font-size:12px;font-weight:600;padding:3px 12px;border-radius:999px;display:flex;gap:6px;align-items:center;box-shadow:none}
+.typing .bub{display:flex;gap:4px;padding:12px 13px}
+.typing .bub span{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.3;animation:dot 1s infinite}
+.typing .bub span:nth-child(2){animation-delay:.15s}.typing .bub span:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{opacity:1;transform:translateY(-2px)}}
+.comp{border-top:var(--b);background:#fff;padding:11px 14px;display:flex;flex-direction:column;gap:9px}
+.comp .modes{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:var(--b);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{padding:4px 12px;color:var(--ink);font-size:12.5px;font-weight:600;border-right:var(--b)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:#fff}
+.seg button:disabled{opacity:.35;cursor:default}
+.comp .row{display:flex;gap:8px;align-items:flex-end}
+.comp textarea{flex:1;resize:none;border:var(--b);border-radius:14px;padding:9px 12px;outline:0;min-height:40px;max-height:120px;background:#fffdf7}
+.comp textarea:focus{box-shadow:var(--sh);background:#fff}
+.hint{font-size:12px;color:var(--mut)}
+.draft{border:1.5px dashed var(--ink);background:var(--ac-t);border-radius:14px;padding:9px 11px;font-size:12.5px;display:flex;gap:10px;align-items:flex-start}
+.draft p{flex:1;white-space:pre-wrap}
+.draft p b{display:inline-block;font:800 11px var(--sans);text-transform:uppercase;letter-spacing:.08em;background:var(--ink);color:#fff;border-radius:999px;padding:1px 8px;margin-bottom:5px}
+.handoff{background:var(--coral);color:var(--ink);border:var(--b);border-radius:12px;padding:8px 11px;font-size:12.5px;font-weight:600;display:flex;gap:8px;align-items:center}
+
+/* ---------- drawer */
+.scrim{position:fixed;inset:0;background:rgba(18,18,18,.35);z-index:40;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.drawer{position:fixed;top:12px;right:12px;bottom:12px;width:min(570px,calc(100vw - 24px));background:#fff;z-index:41;display:flex;flex-direction:column;border:2px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);overflow:hidden;animation:slide .2s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes slide{from{transform:translateX(24px);opacity:0}}
+.dh{padding:18px 20px 4px;display:flex;gap:13px;align-items:center;background:var(--ac);color:#fff;border-bottom:var(--b)}
+.dh .who{flex:1;min-width:0}
+.dh .who b{font:800 26px/1.1 var(--disp);letter-spacing:-.03em;display:block}
+.dh .who small{color:#ffffffd9;font-weight:500}
+.x{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--ink);border:var(--b);background:#fff;flex:none;box-shadow:2px 2px 0 var(--ink)}
+.dmeta{display:flex;gap:6px;flex-wrap:wrap;padding:12px 20px 10px}
+.tabs{display:flex;gap:6px;padding:0 18px 12px;border-bottom:1.5px solid var(--soft)}
+.tabs button{padding:5px 13px;color:var(--ink);border:var(--b);border-radius:999px;font-weight:600;font-size:13px;background:#fff}
+.tabs button.on{background:var(--ink);color:#fff}
+.dbody{flex:1;overflow:auto;min-height:0;display:flex;flex-direction:column}
+.sec{padding:16px 20px;border-bottom:1.5px solid var(--soft)}
+.sec h4{font:800 11px var(--sans);color:var(--mut);margin-bottom:10px;text-transform:uppercase;letter-spacing:.1em}
+.insight{display:flex;flex-direction:column;gap:14px}
+.insight .top{display:flex;gap:16px;align-items:center}
+.gauge{flex:none;display:flex;align-items:baseline;gap:3px;border:var(--b);border-radius:16px;padding:6px 14px;box-shadow:var(--sh);background:var(--grey)}
+.gauge b{font:800 40px/1 var(--disp);letter-spacing:-.04em}
+.gauge span{font-weight:700;color:var(--ink)}
+.insight .why b{font:800 20px var(--disp);letter-spacing:-.02em}
+.insight .why p{color:var(--mut);font-size:13px}
+.factors{display:flex;flex-direction:column;gap:7px}
+.factor{display:grid;grid-template-columns:1fr 90px 40px;gap:10px;align-items:center;font-size:13px}
+.factor .fb{height:10px;border-radius:999px;background:var(--bg);border:var(--b);overflow:hidden}
+.factor .fb i{display:block;height:100%}
+.factor .pts{text-align:right;font:800 14px var(--disp)}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:7px 12px;font-size:13px}
+.kv dt{color:var(--mut)}
+.nba{display:flex;gap:10px;align-items:center;background:var(--ac-t);border:var(--b);border-radius:14px;padding:11px 13px}
+.nba p{flex:1;font-weight:600}
+.stagepick{display:flex;gap:6px;flex-wrap:wrap}
+.stagepick button{padding:4px 12px;font-size:12.5px;font-weight:600;border:var(--b);border-radius:999px;background:#fff}
+.stagepick button.on{background:var(--ink);color:#fff}
+.tl{display:flex;flex-direction:column}
+.tli{display:flex;gap:11px;padding:7px 0;font-size:13px;position:relative}
+.tli .d{width:11px;height:11px;border-radius:50%;background:var(--ac);border:var(--b);margin-top:4px;flex:none;position:relative;z-index:1}
+.tli:not(:last-child)::before{content:"";position:absolute;left:5px;top:18px;bottom:-6px;width:1.5px;background:var(--ink)}
+.tli small{color:var(--dim);margin-left:auto;white-space:nowrap;padding-left:8px}
+.callsum{display:flex;flex-direction:column;gap:9px;background:var(--mint);border:var(--b);border-radius:16px;padding:14px 16px;box-shadow:var(--sh)}
+.callsum h4{color:var(--ink)!important}
+.callsum ul{padding-left:18px;display:flex;flex-direction:column;gap:2px}
+.tr{display:flex;flex-direction:column;gap:7px;font-size:13px}
+.tr div{display:grid;grid-template-columns:74px 1fr;gap:10px}
+.tr div b{font-weight:700}
+
+/* ---------- leads table */
+.tblw{padding:4px 26px 26px}
+.tblw .box{border:var(--b);border-radius:18px;overflow:auto;background:#fff;box-shadow:var(--sh)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font:800 11px var(--sans);text-transform:uppercase;letter-spacing:.08em;text-align:left;padding:11px 14px;border-bottom:var(--b);white-space:nowrap;cursor:pointer;user-select:none;background:var(--ac-t)}
+.tbl td{padding:10px 14px;border-bottom:1.5px solid var(--soft);white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr{cursor:pointer}.tbl tbody tr:hover{background:#fffaf0}
+.tbl td.mono{font:800 15px var(--disp)}
+.who2{display:flex;gap:9px;align-items:center}
+
+/* ---------- calendar */
+.cal{padding:4px 26px 26px}
+.calbar{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.calg{display:grid;grid-template-columns:62px repeat(var(--days),minmax(112px,1fr));border:var(--b);border-radius:18px;overflow:auto;background:#fff;box-shadow:var(--sh)}
+.calg .h{padding:9px;font-size:12px;font-weight:600;color:var(--mut);border-bottom:var(--b);background:#fffdf7;position:sticky;top:0;z-index:1}
+.calg .h b{display:inline-block;font:800 22px/1 var(--disp);color:var(--ink);margin-right:5px}
+.calg .h.today b{background:var(--ac);color:#fff;border:var(--b);border-radius:8px;padding:2px 6px}
+.calg .hr{font-size:11px;font-weight:600;color:var(--dim);padding:6px 9px;border-top:1.5px solid var(--soft);height:56px}
+.calg .cell{border-top:1.5px solid var(--soft);border-left:1.5px solid var(--soft);height:56px;padding:3px;position:relative}
+.calg .cell.past{background:repeating-linear-gradient(135deg,#fff 0 6px,#f6f2e9 6px 12px)}
+.ap{display:flex;flex-direction:column;border-radius:10px;padding:4px 8px;font-size:12px;background:var(--ac-t);border:var(--b);cursor:pointer;height:100%;overflow:hidden;box-shadow:2px 2px 0 var(--ink)}
+.ap b{font:700 13px var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap.done{background:var(--grey);box-shadow:none}
+
+/* ---------- automations */
+.autos{padding:4px 26px 26px;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.auto{background:#fff;border:var(--b);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh)}
+.auto:nth-child(3n+1){background:var(--ac-t)}
+.auto .t{display:flex;align-items:center;gap:10px}
+.auto .t b{font:800 17px var(--disp);letter-spacing:-.02em;flex:1}
+.auto p{color:var(--tx2);font-size:13px}
+.steps{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12px}
+.step{border:var(--b);border-radius:999px;padding:1px 9px;background:#fff;font-weight:600}
+.step.trig{background:var(--yellow)}
+.arrow{font-weight:800}
+.auto .runs{font-size:12.5px;color:var(--mut);display:flex;gap:12px;border-top:1.5px dashed var(--ink);padding-top:9px}
+.auto .runs b{color:var(--ink);font:800 15px var(--disp)}
+.auto.flash{animation:fresh 1.4s ease}
+
+/* ---------- analytics */
+.an{padding:4px 26px 26px;display:flex;flex-direction:column;gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+.kpi{padding:15px 18px;background:#fff;border:var(--b);border-radius:18px;box-shadow:var(--sh)}
+.kpi:nth-child(1){background:var(--ac);color:#fff}.kpi:nth-child(1) span{color:#ffffffcc}.kpi:nth-child(3){background:var(--yellow)}.kpi:nth-child(5){background:var(--mint)}
+.kpi small{font-weight:700;font-size:12.5px}
+.kpi b{display:block;font:800 44px/1.05 var(--disp);letter-spacing:-.045em;margin:6px 0 2px}
+.kpi span{font-size:12px;color:var(--tx2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.panel{background:#fff;border:var(--b);border-radius:18px;padding:16px 18px;box-shadow:var(--sh)}
+.panel h3{font:800 20px var(--disp);letter-spacing:-.02em;margin-bottom:12px}
+.panel h3 small{font:500 12px var(--sans);color:var(--mut);margin-left:8px;letter-spacing:0}
+.fun{display:flex;flex-direction:column;gap:8px}
+.fun div{display:grid;grid-template-columns:100px 1fr 32px;gap:10px;align-items:center;font-size:13px;font-weight:600}
+.fun i{display:block;height:22px;border-radius:999px;min-width:22px;border:var(--b)}
+.fun b{font:800 16px var(--disp);text-align:right}
+.srcs{width:100%;border-collapse:collapse;font-size:13px}
+.srcs td,.srcs th{padding:8px 4px;border-bottom:1.5px solid var(--soft);text-align:left}
+.srcs th{font:800 11px var(--sans);text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.srcs td.n{font:800 15px var(--disp);text-align:right}.srcs th.n{text-align:right}
+.bars{display:flex;align-items:flex-end;gap:10px;height:160px;padding-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.bars i{width:100%;max-width:40px;border-radius:10px 10px 4px 4px;background:var(--ac);border:var(--b);min-height:4px}
+.bars small{font-size:12px;font-weight:600;color:var(--mut)}.bars b{font:800 15px var(--disp)}
+
+/* ---------- industry picker */
+.pick{position:fixed;inset:0;z-index:50;display:grid;grid-template-columns:minmax(0,960px);justify-content:center;align-items:center;padding:24px;background:rgba(18,18,18,.45);animation:fade .2s}
+.pickbox{background:var(--bg) radial-gradient(#d3d2cb 1px,transparent 1.2px) 0 0/20px 20px;border:2px solid var(--ink);border-radius:26px;width:100%;max-height:calc(100vh - 48px);overflow:auto;box-shadow:8px 8px 0 var(--ink);padding:28px}
+.pickbox h2{font:800 46px/1 var(--disp);letter-spacing:-.045em}
+.pickbox h2 i{font-style:normal;background:var(--yellow);border:var(--b);border-radius:14px;padding:0 10px;display:inline-block}
+.pickbox > p{color:var(--tx2);margin:12px 0 20px;max-width:640px;font-size:14px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.pcard{background:#fff;border:var(--b);border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh);transition:transform .12s,box-shadow .12s}
+.pcard:hover{transform:translate(-2px,-2px);box-shadow:var(--sh2)}
+.pcard.on{background:var(--pac);color:#fff}.pcard.on p{color:#ffffffd9}
+.pcard .tile{background:var(--pac)}
+.pcard.on .tile{background:#fff;color:var(--pac)}
+.pcard b{font:800 17px var(--disp);letter-spacing:-.02em;display:block}
+.pcard small{color:var(--mut);font-size:12px;font-weight:600}
+.pcard.on small{color:#ffffffcc}
+.pcard p{font-size:12.5px;color:var(--tx2);line-height:1.45}
+.pickbox .foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:12px;flex-wrap:wrap}
+
+/* ---------- toast */
+.toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:60;max-width:min(390px,calc(100vw - 32px))}
+.toast{background:#fff;color:var(--ink);border:var(--b);border-radius:14px;padding:10px 14px;font-size:13px;font-weight:600;display:flex;gap:10px;align-items:flex-start;box-shadow:var(--sh);animation:pop .25s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes pop{from{transform:translateY(10px) scale(.95);opacity:0}}
+.toast svg.i{margin-top:2px}
+.toast.hotT{background:var(--coral)}
+
+/* ---------- mobile */
+.mnav,.show-m{display:none}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .side{display:none}
+  .show-m{display:inline-flex}
+  .mnav{display:flex;border-top:var(--b);background:#fff;justify-content:space-around;padding:6px 4px 8px}
+  .mnav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--mut);padding:4px 8px;border-radius:12px}
+  .mnav button.on{color:#fff;background:var(--ac)}
+  .hd{padding:12px 14px 8px}
+  .ttl{flex:1 1 100%}
+  .ttl h1{font-size:28px}
+  .search{order:5;flex:1 1 100%}
+  .hd .hide-m{display:none}
+  .notice{margin:2px 14px 8px}
+  .notice .long{display:none}
+  .board{padding:4px 14px 20px;grid-auto-columns:82vw}
+  .inbox{grid-template-columns:1fr;margin:0 10px 10px;height:calc(100% - 10px)}
+  .inbox.open .threads{display:none}
+  .inbox:not(.open) .pane{display:none}
+  .tblw,.cal,.autos,.an{padding:4px 14px 20px}
+  .autos{grid-template-columns:1fr}
+  .kpi b{font-size:36px}
+  .m{max-width:88%}
+  .drawer{top:0;right:0;bottom:0;width:100vw;border-radius:0;border-width:0;box-shadow:none}
+  .pick{padding:10px}.pickbox{padding:20px}.pickbox h2{font-size:32px}
+}
+.score.hot,.gauge.hot{background:var(--coral)}.score.warm,.gauge.warm{background:var(--yellow)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main>
+    <div class="hd" id="hd"></div>
+    <div class="notice"><svg class="i"><use href="#i-info"/></svg><span><b>Concept demo.</b> Fictional businesses and data.<span class="long"> The "AI" is a transparent rule engine in your browser, so every decision is visible. Production swaps in an LLM and the WhatsApp Business API.</span></span></div>
+    <div class="view" id="view"></div>
+  </main>
+  <nav class="mnav" id="mnav"></nav>
+</div>
+<div id="drawer"></div>
+<div id="picker"></div>
+<div class="toasts" id="toasts"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-kanban" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 7v7M12 7v4M16 7v9"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-8"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 21l2-4.6a8.3 8.3 0 0 1-1-3.9A8.5 8.5 0 0 1 12.5 4h.5a8.5 8.5 0 0 1 8 8v-.5z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.3.3 1.5 1.3 2.8 2.5 2.8z"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M12 8V4M8 14h.01M16 14h.01"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-tooth" viewBox="0 0 24 24"><path d="M7 3C4.8 3 3 4.8 3 7.5c0 2.3 1 3.5 1.6 5.3.6 1.8.7 4 1.3 6.2.4 1.5 1.1 2 1.8 2s1.2-.8 1.5-2.3l.7-3.5c.2-.9.6-1.2 1.1-1.2s.9.3 1.1 1.2l.7 3.5c.3 1.5.8 2.3 1.5 2.3s1.4-.5 1.8-2c.6-2.2.7-4.4 1.3-6.2.6-1.8 1.6-3 1.6-5.3C21 4.8 19.2 3 17 3c-1.8 0-2.8 1-5 1S8.8 3 7 3z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+  <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17H3v-5l2.5-5h13L21 12v5h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5M3 12h18"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M4 7h16M4 7l-2.5 6a3 3 0 0 0 5 0zM20 7l-2.5 6a3 3 0 0 0 5 0z"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.940 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+</svg>
+
+<script src="industries.js"></script>
+<script>
+"use strict";
+/* ======================================================================
+   Leadflow — AI lead CRM concept for many kinds of service businesses.
+   One engine, eight industry configs (industries.js). No build, no backend.
+   ====================================================================== */
+
+const KEY = 'leadflow-demo-v2';
+const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
+const IND = window.INDUSTRIES;
+
+const BASE_STAGES = [
+  { id: 'new', label: 'New', color: '#d6d6d0' },
+  { id: 'contacted', label: 'Contacted', color: '#8fb0dd' },
+  { id: 'qualified', label: 'Qualified', color: '#a79fd6' },
+  { id: 'booked', label: 'Booked', color: '#dfbd6b' },
+  { id: 'won', label: 'Won', color: '#86bfa0' },
+  { id: 'lost', label: 'Lost', color: '#dc9a90' },
+];
+const OPEN = ['new', 'contacted', 'qualified', 'booked'];
+const SOURCES = {
+  whatsapp: { label: 'WhatsApp', icon: 'chat', pts: 10 },
+  instagram: { label: 'Instagram', icon: 'camera', pts: 4 },
+  web: { label: 'Website form', icon: 'globe', pts: 8 },
+  email: { label: 'Email', icon: 'mail', pts: 6 },
+  call: { label: 'Phone call', icon: 'phone', pts: 15 },
+};
+
+// The active industry config (CFG) and its workspace data (W).
+let CFG, W, S;
+let CLOCK = null;      // while seeding: the simulated "now" for timestamps
+let SLOT_BASE = null;  // while seeding past deals: offer slots near that time
+let QUIET = false;     // while seeding: no toasts
+const now = () => CLOCK ?? Date.now();
+const STAGES = () => BASE_STAGES.map(s => ({ ...s, label: (CFG.stageNames || {})[s.id] || s.label }));
+const stageLabel = id => STAGES().find(s => s.id === id).label;
+
+/* ---------------------------------------------------------------- the "AI": rules you can read */
+
+const COMPLAINT = ['refund', 'worst', 'rude', 'waited', 'disappointed', 'complaint', 'bad experience', 'not happy', 'unhappy', 'nobody informed', 'never called', 'nobody called', 'nobody turned up', 'never came', 'nobody has updated'];
+const BOOKING = ['book', 'appointment', 'slot', 'available', 'availability', 'come in', 'visit', 'schedule', 'can i come', 'i can come', 'we can come', 'can we come', 'can we meet', 'can i meet', 'meet this', 'today', 'tomorrow', 'weekend', 'saturday', 'sunday', 'trial', 'test drive', 'demo', 'counselling', 'consultation', 'works for', 'possible?', 'evening', 'morning'];
+const PRICING = ['price', 'cost', 'how much', 'charges', 'charge', 'rate', 'fee', 'fees', 'emi', '₹', ' rs', 'budget', 'quote', 'expensive', 'offer', 'package', 'discount'];
+const INFO = ['timing', 'timings', 'open', 'address', 'location', 'where is', 'parking', 'hours', 'directions', 'colours available', 'still available'];
+const TIMEFRAMES = [
+  { id: 'today', label: 'Today', pts: 20, words: ['today', 'tonight', 'right now', 'asap', 'immediately', 'since last night', 'in an hour'] },
+  { id: 'tomorrow', label: 'Tomorrow', pts: 18, words: ['tomorrow'] },
+  { id: 'week', label: 'This week', pts: 12, words: ['this week', 'weekend', 'saturday', 'sunday', 'monday', 'friday', 'few days', 'next week'] },
+  { id: 'later', label: 'Later', pts: -10, words: ['next month', 'later', 'just checking', 'someday', 'in a few months', 'not now', 'next year'] },
+];
+const NEG = ['disappointed', 'worst', 'angry', 'rude', 'not happy', 'unhappy', 'terrible', 'patchy'];
+const has = (text, words) => words.some(w => text.includes(w));
+
+function intents() {
+  const ex = CFG.complaintExclude || [];
+  return [
+    { id: 'urgent', label: CFG.urgent.label, words: CFG.urgent.words },
+    { id: 'complaint', label: 'Complaint', words: COMPLAINT.filter(w => !ex.includes(w)) },
+    { id: 'booking', label: 'Wants to book', words: BOOKING },
+    { id: 'pricing', label: 'Asking price', words: PRICING },
+    { id: 'info', label: 'Info / availability', words: INFO },
+  ];
+}
+const INTENT_PTS = { urgent: 30, booking: 25, pricing: 12, info: 5, complaint: -5 };
+
+function leadText(l) {
+  const msgs = l.msgs.filter(m => m.from === 'lead').map(m => m.text);
+  const call = l.call ? l.call.transcript.filter(t => t[0] !== 'Desk').map(t => t[1]) : [];
+  return ' ' + msgs.concat(call).join(' \n ').toLowerCase() + ' ';
+}
+function serviceTier(svc) {
+  const sorted = [...CFG.services].sort((a, b) => b.value - a.value);
+  const i = sorted.findIndex(s => s.id === svc.id);
+  return i < sorted.length / 3 ? 15 : i < (2 * sorted.length) / 3 ? 8 : 3;
+}
+
+/** Read the conversation and explain what we think: intent, service, timeframe, score with reasons. */
+function analyze(l) {
+  const text = leadText(l);
+  const found = intents().filter(i => has(text, i.words));
+  const service = CFG.services.find(s => has(text, s.words)) || CFG.services.find(s => s.id === l.service) || null;
+  const timeframe = TIMEFRAMES.find(t => has(text, t.words)) || null;
+  const negative = has(text, NEG);
+  const msgs = l.msgs.filter(m => m.from === 'lead').length + (l.call ? 1 : 0);
+  const factors = [{ label: 'Base', pts: 20 }, { label: 'Channel: ' + SOURCES[l.source].label, pts: SOURCES[l.source].pts }];
+  const top = found.slice().sort((a, b) => INTENT_PTS[b.id] - INTENT_PTS[a.id])[0];
+  if (top) factors.push({ label: 'Intent: ' + top.label.toLowerCase(), pts: INTENT_PTS[top.id] });
+  if (timeframe) factors.push({ label: 'Timeframe: ' + timeframe.label.toLowerCase(), pts: timeframe.pts });
+  if (service) factors.push({ label: 'Deal value: ' + lc(service.label), pts: serviceTier(service) });
+  if (msgs >= 3) factors.push({ label: 'Engaged (3+ messages)', pts: 10 });
+  else if (msgs === 2) factors.push({ label: 'Replied once', pts: 5 });
+  if (negative) factors.push({ label: 'Negative sentiment', pts: -10 });
+  const score = Math.max(1, Math.min(99, factors.reduce((s, f) => s + f.pts, 0)));
+  const temp = score >= 70 ? 'hot' : score >= 45 ? 'warm' : 'cold';
+  const pick = id => found.find(i => i.id === id);
+  const primary = pick('urgent') || pick('complaint') || pick('booking') || pick('pricing') || found[0] || null;
+  return { intents: found, primary, service, timeframe, negative, score, temp, factors, needsHuman: !!pick('complaint') };
+}
+
+const firstName = l => l.name.split(' ')[0];
+function money(n) {
+  if (n >= 1e7) return '₹' + +(n / 1e7).toFixed(2) + ' Cr';
+  if (n >= 1e5) return '₹' + +(n / 1e5).toFixed(1) + ' L';
+  return '₹' + n.toLocaleString('en-IN');
+}
+const priceOf = s => s.priceText || money(s.value);
+const fill = (tpl, v) => tpl.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+// lower-case a label for mid-sentence use, but keep acronyms ("3 BHK", "AC repair", "Electric SUV" -> "electric SUV")
+const lc = s => /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
+const aAppt = () => (/^[aeiou]/i.test(CFG.appt) ? 'an ' : 'a ') + CFG.appt;
+
+/** Draft the reply a good front desk would send. Returns {text, offers?, book?, handoff?}. */
+function draftReply(l) {
+  const a = analyze(l);
+  const name = firstName(l);
+  const lastLead = [...l.msgs].reverse().find(m => m.from === 'lead');
+  const last = (lastLead ? lastLead.text : '').toLowerCase().trim();
+  const svcFor = a.service ? ' for ' + lc(a.service.label) : '';
+
+  if (l.offers && l.offers.length) {
+    const p = slotPick(last, l.offers.length);
+    if (p !== null) {
+      const at = l.offers[p];
+      return { text: `Booked for ${fmtSlot(at)}: ${CFG.appt} with ${CFG.staff}${svcFor}.\nYou'll get a reminder 24 hours and 2 hours before. Reply here if you need to reschedule.`, book: at };
+    }
+  }
+  if (a.needsHuman) {
+    return { text: `I'm really sorry about this, ${name}. That's not the experience we want for you. I've passed this to our manager at ${CFG.biz}, who will call you personally within the hour.`, handoff: 'Complaint: AI paused, manager alerted' };
+  }
+  let pref = prefs(last);
+  if (pref.day === null && !pref.part && pref.after == null) pref = prefs(leadText(l));
+  const urgent = a.primary && a.primary.id === 'urgent';
+  const slots = freeSlots(3, urgent ? 1 : 0, urgent ? null : pref);
+  const list = slots.map((s, i) => `${i + 1}) ${fmtSlot(s)}`).join('\n');
+  const pickHint = ['Reply 1', 'Reply 1 or 2', 'Reply 1, 2 or 3'][Math.max(0, slots.length - 1)];
+  const dayNote = pref.day !== null && CFG.closed.includes(pref.day) ? `We're closed on ${DAYNAME[pref.day]}s, so here are the nearest days. `
+    : pref.day !== null && slots.length && new Date(slots[0]).getDay() !== pref.day ? `${DAYNAME[pref.day]} is fully booked, so here are the nearest options. ` : '';
+  const priceSent = a.service && l.msgs.some(m => m.from !== 'lead' && m.text.includes(priceOf(a.service)));
+  const asksPrice = a.intents.some(i => i.id === 'pricing') && a.service && !priceSent;
+  const priceLine = asksPrice ? `${a.service.label}: from ${priceOf(a.service)}${a.service.emi ? ` (${a.service.emi})` : ''}. ` : '';
+
+  if (urgent) return { text: priceLine + fill(CFG.urgent.reply, { name, list }).replace("Reply 1, 2 or 3", pickHint), offers: slots };
+  if (a.primary && a.primary.id === 'booking') {
+    return { text: `${priceLine}${dayNote}Happy to set up ${aAppt()}${svcFor}, ${name}! Free slots:\n${list}\n${pickHint}.`, offers: slots };
+  }
+  if (a.primary && a.primary.id === 'pricing') {
+    const lead = a.service ? `${a.service.label} at ${CFG.biz}: from ${priceOf(a.service)}${a.service.emi ? ` (${a.service.emi})` : ''}. ` : '';
+    return { text: `${lead}${CFG.pricingNote}\nWould you like ${aAppt()}? Next free slots:\n${list}`, offers: slots };
+  }
+  if (a.primary && a.primary.id === 'info') {
+    return { text: `Yes! We're open ${CFG.hours}. Want me to book ${aAppt()}? Next free slots:\n${list}`, offers: slots };
+  }
+  if (a.timeframe && a.timeframe.id === 'later') {
+    return { text: `Thanks ${name}! No rush. I'll send you a note closer to the time. Is there a particular week that suits you?` };
+  }
+  if (a.service) {
+    return { text: `Thanks ${name}, we can help with ${lc(a.service.label)}. Next free slots for ${aAppt()}:\n${list}\n${pickHint} to book.`, offers: slots };
+  }
+  const menu = CFG.services.slice(0, 3).map(s => lc(s.label)).join(', ');
+  return { text: `Thanks for reaching out, ${name}! What are you looking for: ${menu}, or something else?` };
+}
+
+function slotPick(text, n) {
+  const words = [[' 1 ', ' 1st ', ' first '], [' 2 ', ' 2nd ', ' second '], [' 3 ', ' 3rd ', ' third ']];
+  const plain = ' ' + text.replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  for (let i = 0; i < Math.min(n, 3); i++) if (words[i].some(w => plain.includes(w))) return i;
+  if (text.length <= 24 && /^(yes|ok|okay|sure|perfect|book it|that works|works)\b/.test(text) && n >= 1) return 0;
+  return null;
+}
+
+function nextAction(l, a) {
+  if (l.handoff && OPEN.includes(l.stage)) return { text: 'Call the customer back personally. AI is paused on this thread.', act: null };
+  switch (l.stage) {
+    case 'new': return { text: 'Send the first reply (the AI draft is ready).', act: 'reply' };
+    case 'contacted': return a.temp === 'cold' ? { text: 'Nurture: automatic follow-up in 24 h if no reply.', act: null } : { text: `Offer ${CFG.appt} slots.`, act: 'reply' };
+    case 'qualified': return { text: `Confirm ${aAppt()}. They are likely to book.`, act: 'reply' };
+    case 'booked': {
+      const ap = W.appts.find(x => x.leadId === l.id && x.start > Date.now());
+      return { text: ap ? `${cap(CFG.appt)} ${fmtSlot(ap.start)}. Reminders scheduled.` : `Mark ${stageLabel('won').toLowerCase()} after the ${CFG.appt}.`, act: null };
+    }
+    case 'won': return { text: 'Ask for a Google review in 2 days (automatic).', act: null };
+    default: return { text: 'Closed. Re-engage in 90 days.', act: null };
+  }
+}
+
+/* ---------------------------------------------------------------- time & calendar */
+
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAYNAME = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const isOpen = d => !CFG.closed.includes(d.getDay()) && d.getHours() >= CFG.open && d.getHours() < CFG.close;
+
+/** When does the customer want to come? Day names, today/tomorrow, weekend, morning/afternoon/evening. */
+function prefs(text) {
+  const t = text.toLowerCase();
+  let day = DAYNAME.findIndex(n => t.includes(n.toLowerCase()));
+  if (day < 0 && t.includes('weekend')) day = 6;
+  const today = new Date(SLOT_BASE ?? Date.now());
+  if (day < 0 && t.includes('tomorrow')) day = (today.getDay() + 1) % 7;
+  if (day < 0 && /\b(today|tonight|asap|right now)\b/.test(t)) day = today.getDay();
+  const part = /morning|before noon/.test(t) ? 'morning' : /evening|after work|after office|after 7|tonight/.test(t) ? 'evening' : /afternoon/.test(t) ? 'afternoon' : null;
+  // "after 7" / "after 6 pm": earliest hour (small numbers mean pm)
+  const am = t.match(/after (\d{1,2})\s*(am|pm)?/);
+  const after = am ? (+am[1] < 12 && am[2] !== 'am' && +am[1] <= 9 ? +am[1] + 12 : +am[1]) : null;
+  return { day: day < 0 ? null : day, part, after };
+}
+
+function freeSlots(n, minLeadHours = 2, pref = null) {
+  const fits = d => !pref || ((pref.day === null || d.getDay() === pref.day) &&
+    (!pref.part || (pref.part === 'morning' ? d.getHours() < 12 : pref.part === 'afternoon' ? d.getHours() >= 12 && d.getHours() < 16 : d.getHours() >= 16)) &&
+    (pref.after == null || d.getHours() >= pref.after));
+  const scan = check => {
+    const out = [];
+    const d = new Date((SLOT_BASE ?? Date.now()) + Math.max(minLeadHours, 1) * HOUR);
+    d.setMinutes(0, 0, 0); d.setHours(d.getHours() + 1);
+    const taken = new Set(W.appts.map(a => a.start));
+    for (let i = 0; i < 24 * 14 && out.length < n; i++) {
+      if (isOpen(d) && !taken.has(d.getTime()) && check(d)) out.push(d.getTime());
+      d.setHours(d.getHours() + 1);
+    }
+    return out;
+  };
+  const wanted = scan(fits);
+  return wanted.length ? wanted : scan(() => true);
+}
+function fmtTime(ts) { const d = new Date(ts); let h = d.getHours(); const m = d.getMinutes(); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + (m ? ':' + String(m).padStart(2, '0') : '') + ' ' + ap; }
+function fmtSlot(ts) {
+  const d = new Date(ts), ref = new Date(SLOT_BASE ?? Date.now());
+  const same = (a, b) => a.toDateString() === b.toDateString();
+  const day = same(d, ref) ? 'Today' : same(d, new Date(ref.getTime() + DAY)) ? 'Tomorrow' : `${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
+  return `${day}, ${fmtTime(ts)}`;
+}
+function rel(ts) {
+  const s = (Date.now() - ts) / 1000;
+  if (s < 45) return 'just now';
+  if (s < 3600) return Math.round(s / 60) + 'm ago';
+  if (s < 86400) return Math.round(s / 3600) + 'h ago';
+  return Math.round(s / 86400) + 'd ago';
+}
+
+/* ---------------------------------------------------------------- workspace actions */
+
+function newLead({ name, source, service, created }) {
+  return { id: W.nextId++, name, source, service, created, stage: 'new', msgs: [], events: [{ ts: created, text: `Lead created from ${SOURCES[source].label}` }], offers: null, handoff: null, unread: false };
+}
+const addEvent = (l, text) => l.events.push({ ts: now(), text });
+function moveStage(l, stage, why) {
+  if (l.stage === stage) return;
+  l.stage = stage;
+  addEvent(l, `Moved to ${stageLabel(stage)}${why ? ' · ' + why : ''}`);
+}
+function send(l, from, text, extra = {}) {
+  l.msgs.push({ from, text, ts: now(), ...extra });
+  if (from === 'agent' && l.stage === 'new') moveStage(l, 'contacted');
+}
+function bookAt(l, start) {
+  if (W.appts.some(a => a.start === start)) { toast('That slot was just taken. Offering new ones.'); l.offers = null; return false; }
+  const a = analyze(l);
+  W.appts.push({ id: W.nextAppt++, leadId: l.id, start, title: a.service ? a.service.label : cap(CFG.appt) });
+  l.offers = null;
+  moveStage(l, 'booked', 'self-booked via ' + SOURCES[l.source === 'call' ? 'whatsapp' : l.source].label);
+  W.runs.book++; W.runs.remind++;
+  flashAuto('book');
+  toast(`${l.name} booked ${fmtSlot(start)}`, 'check');
+  return true;
+}
+
+/** The core automation: read, decide, reply; book, escalate or re-score as needed. */
+function applyReply(l) {
+  const before = analyze(l).temp;
+  const d = draftReply(l);
+  send(l, 'ai', d.text, { channel: l.source === 'call' ? 'whatsapp' : l.source });
+  W.runs.reply++; flashAuto('reply');
+  if (d.offers) l.offers = d.offers;
+  if (d.book) bookAt(l, d.book);
+  if (d.handoff) {
+    l.handoff = d.handoff; W.runs.handoff++; flashAuto('handoff');
+    addEvent(l, 'Human handoff · ' + d.handoff);
+    toast(`Handoff: ${l.name} needs a person. Manager alerted.`, 'alert', true);
+  }
+  const a = analyze(l);
+  W.runs.score++;
+  if (l.stage === 'new') moveStage(l, 'contacted', 'AI replied');
+  if (l.stage === 'contacted' && a.temp !== 'cold' && (a.service || a.timeframe) && !d.handoff) moveStage(l, 'qualified', 'AI score ' + a.score);
+  if (a.temp === 'hot' && before !== 'hot' && !d.handoff) { flashAuto('score'); toast(`Hot lead: ${l.name} (score ${a.score}). Owner notified on WhatsApp.`, 'alert', true); }
+  return d;
+}
+
+function aiRespond(l, delay = 1600) {
+  if (l.handoff || !W.autosOn.reply || (l.source !== 'call' && !W.autoReply[l.source])) { render(); return; }
+  UI.typing.add(l.id); render();
+  const ws = UI.ind;
+  setTimeout(() => {
+    UI.typing.delete(l.id);
+    if (ws !== UI.ind || !W.leads.includes(l)) return; // switched industry meanwhile
+    applyReply(l); save(); render();
+  }, delay);
+}
+
+/* ---------------------------------------------------------------- seeding (demo data per industry) */
+
+function blankWorkspace() {
+  return {
+    leads: [], appts: [], nextId: 1, nextAppt: 1, scriptIdx: 0,
+    autoReply: { whatsapp: true, instagram: true, web: true, email: true },
+    runs: { reply: 0, score: 0, book: 0, remind: 0, nudge: 4, handoff: 0, calls: 0 },
+    autosOn: { reply: true, score: true, book: true, remind: true, nudge: true, handoff: true, calls: true },
+  };
+}
+
+/** Build demo data by replaying customer messages through the same AI rules used live. */
+function seedWorkspace(id) {
+  const prev = [CFG, W];
+  CFG = IND[id]; W = blankWorkspace(); QUIET = true;
+  try {
+    for (const sp of CFG.seed) seedLead(sp);
+    W.runs.score += W.leads.length * 2;
+    W.runs.remind += W.appts.length;
+    W.leads.sort((a, b) => b.created - a.created);
+    return W;
+  } finally { [CFG, W] = prev; QUIET = false; CLOCK = null; SLOT_BASE = null; }
+}
+
+function seedLead(sp) {
+  const t0 = Date.now() - sp.h * HOUR;
+  let t = t0;
+  CLOCK = t;
+  SLOT_BASE = sp.st === 'won' ? t0 : null;
+  const l = newLead({ name: sp.n, source: sp.s, service: sp.svc, created: t0 });
+  W.leads.push(l);
+  if (sp.call) {
+    l.call = { at: t0, dur: 140 + (l.id * 53) % 160, transcript: sp.call };
+    addEvent(l, 'Call recorded · AI summary added');
+    W.runs.calls++;
+  }
+  const say = sp.say || [];
+  if (sp.st === 'new') { say.forEach((x, i) => l.msgs.push({ from: 'lead', text: x, ts: t0 + i * MIN })); l.unread = true; CLOCK = null; return; }
+  const jitter = () => (30 + (l.id * 7919 + l.msgs.length * 31) % 50) * 1000;
+  if (sp.call) { t += 5 * MIN; CLOCK = t; applyReply(l); }
+  say.forEach((x, i) => {
+    if (i > 0 || sp.call) t += 18 * MIN + (l.id % 5) * 7 * MIN;
+    CLOCK = t; l.msgs.push({ from: 'lead', text: x, ts: t });
+    t += jitter(); CLOCK = t; applyReply(l);
+  });
+  if (sp.st === 'booked' && !W.appts.some(a => a.leadId === l.id)) {
+    t += 9 * MIN; CLOCK = t; l.msgs.push({ from: 'lead', text: '1', ts: t });
+    t += jitter(); CLOCK = t; applyReply(l);
+  }
+  if (sp.st === 'won') W.appts.filter(a => a.leadId === l.id).forEach(a => a.done = true);
+  if (!['booked', 'won'].includes(sp.st)) W.appts = W.appts.filter(a => a.leadId !== l.id);
+  CLOCK = Math.min(t + 2 * HOUR, Date.now());
+  if (sp.st === 'won') moveStage(l, 'won', 'after the ' + CFG.appt);
+  else moveStage(l, sp.st);
+  if (['booked', 'won', 'lost'].includes(sp.st)) l.offers = null;
+  CLOCK = null; SLOT_BASE = null;
+}
+
+/* ---------------------------------------------------------------- state */
+
+const UI = { view: 'pipeline', sel: null, tab: 'overview', thread: null, q: '', sort: 'score', live: false, mode: 'clinic', typing: new Set(), fresh: new Set(), week: 0, picker: false, focusMsg: false, ind: 'dental' };
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.ws) return s; } catch {}
+  return { ind: 'dental', ws: {} };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+function useIndustry(id) {
+  if (!IND[id]) id = 'dental';
+  if (!S.ws[id]) S.ws[id] = seedWorkspace(id);
+  S.ind = id; UI.ind = id;
+  CFG = IND[id]; W = S.ws[id];
+  document.documentElement.style.setProperty('--ac', CFG.ac);
+  document.title = `${CFG.biz} · Leadflow AI CRM`;
+  if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+  save();
+}
+
+const lead = id => W.leads.find(l => l.id === id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const icon = (n, cls = '') => `<svg class="i ${cls}"><use href="#i-${n}"/></svg>`;
+const srcBadge = s => `<span class="src s-${s}" title="${SOURCES[s].label}">${icon(SOURCES[s].icon)}</span>`;
+const tempChip = a => `<span class="chip ${a.temp}"><span class="dot"></span>${cap(a.temp)} ${a.score}</span>`;
+const AVC = ['#d3e2f6', '#f1e2b9', '#f3d3e1', '#cfe6da', '#e0dcf3', '#f3dccb', '#e6e6e1'];
+const avatar = (l, size = 40) => `<span class="av" style="width:${size}px;height:${size}px;background:${AVC[(l.id * 3 + l.name.length) % AVC.length]};font-size:${Math.round(size * .38)}px">${esc(l.name.split(' ').map(p => p[0]).slice(0, 2).join(''))}</span>`;
+const lastActivity = l => Math.max(l.created, ...l.msgs.map(m => m.ts), l.call ? l.call.at : 0);
+function lastText(l) { const m = l.msgs[l.msgs.length - 1]; if (m) return (m.from === 'ai' ? 'AI: ' : m.from === 'agent' ? 'You: ' : '') + m.text; return l.call ? 'Phone call · ' + Math.round(l.call.dur / 60) + ' min' : ''; }
+const matches = l => { const q = UI.q.trim().toLowerCase(); return !q || (l.name + ' ' + lastText(l) + ' ' + SOURCES[l.source].label).toLowerCase().includes(q); };
+const value = l => { const a = analyze(l); return a.service ? a.service.value : CFG.services[CFG.services.length - 1].value; };
+
+/* ---------------------------------------------------------------- live simulator */
+
+function simulateLead() {
+  const sc = CFG.scripts[W.scriptIdx % CFG.scripts.length];
+  W.scriptIdx++;
+  const round = Math.floor((W.scriptIdx - 1) / CFG.scripts.length);
+  const name = round ? `${sc.n.split(' ')[0]} ${String.fromCharCode(65 + (round % 26))}.` : sc.n;
+  const l = newLead({ name, source: sc.s, service: sc.svc, created: Date.now() });
+  l.unread = true;
+  W.leads.unshift(l);
+  UI.fresh.add(l.id);
+  toast(`New lead from ${SOURCES[sc.s].label}: ${name}`, SOURCES[sc.s].icon);
+  save(); render();
+  const ws = UI.ind;
+  let step = 0;
+  const say = () => {
+    if (ws !== UI.ind || step >= sc.say.length || !lead(l.id)) return;
+    send(l, 'lead', sc.say[step]); l.unread = true; save(); render();
+    aiRespond(l);
+    step++;
+    if (step < sc.say.length) setTimeout(say, 4800);
+  };
+  setTimeout(say, 400);
+  setTimeout(() => UI.fresh.delete(l.id), 2000);
+}
+let liveTimer = null;
+function setLive(on) {
+  UI.live = on;
+  clearInterval(liveTimer);
+  if (on) { simulateLead(); liveTimer = setInterval(simulateLead, 22000); }
+  render();
+}
+
+/* ---------------------------------------------------------------- rendering */
+
+const NAV = [
+  { id: 'pipeline', label: 'Pipeline', icon: 'kanban', sub: 'Every lead, every stage' },
+  { id: 'inbox', label: 'Inbox', icon: 'inbox', sub: 'All channels in one place' },
+  { id: 'leads', label: 'Leads', icon: 'users', sub: 'Sorted by AI score' },
+  { id: 'calendar', label: 'Calendar', icon: 'cal', sub: 'Booked by customers themselves' },
+  { id: 'automations', label: 'Automations', icon: 'zap', sub: 'What runs without you' },
+  { id: 'analytics', label: 'Analytics', icon: 'chart', sub: 'Live from the demo data' },
+];
+
+function renderSide() {
+  const unread = W.leads.filter(l => l.unread).length;
+  const needs = W.leads.filter(l => l.handoff && OPEN.includes(l.stage));
+  const counts = { inbox: unread, pipeline: W.leads.filter(l => OPEN.includes(l.stage)).length, leads: W.leads.length, calendar: W.appts.filter(a => a.start > Date.now()).length };
+  document.getElementById('side').innerHTML = `
+    <div class="brand"><span class="lg">L</span>Leadflow<small>DEMO</small></div>
+    <button class="wsbtn" data-act="picker" title="Switch industry"><span class="tile">${icon(CFG.icon)}</span><span><b>${esc(CFG.biz)}</b><small>${esc(CFG.label)}</small></span><span class="chev">${icon('chev')}</span></button>
+    <h6>Workspace</h6>
+    ${NAV.map(n => `<button class="nv ${UI.view === n.id ? 'on' : ''}" data-nav="${n.id}">${icon(n.icon)}${n.label}${counts[n.id] ? `<em class="${n.id === 'inbox' && unread ? 'r' : ''}">${counts[n.id]}</em>` : ''}</button>`).join('')}
+    <h6>AI auto-reply</h6>
+    ${['whatsapp', 'instagram', 'web', 'email'].map(s => `<div class="chan">${srcBadge(s)}${SOURCES[s].label}<button class="sw ${W.autoReply[s] ? 'on' : ''}" data-chan="${s}" aria-label="Auto-reply on ${SOURCES[s].label}"></button></div>`).join('')}
+    ${needs.length ? `<h6>Needs a person</h6>${needs.map(l => `<button class="nv" data-open="${l.id}" style="color:#eaa098">${icon('alert')}${esc(l.name)}</button>`).join('')}` : ''}
+    <div class="note">${esc(CFG.pitch)}</div>`;
+  document.getElementById('mnav').innerHTML = NAV.map(n => `<button class="${UI.view === n.id ? 'on' : ''}" data-nav="${n.id}">${icon(n.icon)}${n.label}</button>`).join('');
+}
+
+function renderHead() {
+  const n = NAV.find(x => x.id === UI.view);
+  document.getElementById('hd').innerHTML = `
+    <div class="ttl"><h1>${n.label} <i>${esc(CFG.label)}</i></h1><p>${esc(CFG.biz)} · ${n.sub}</p></div>
+    <button class="btn gh sm show-m" data-act="picker">${icon('grid')}Industry</button>
+    <label class="search">${icon('search')}<input id="q" placeholder="Search leads, messages…" value="${esc(UI.q)}"></label>
+    <button class="livepill ${UI.live ? 'on' : ''}" data-act="live" title="A new lead every 22 seconds"><span class="pulse"></span>${UI.live ? 'Live' : 'Live demo'}</button>
+    <button class="btn ai" data-act="sim">${icon('plus')}Simulate lead</button>
+    <button class="btn gh icon hide-m" data-act="reset" title="Reset this industry's demo data">${icon('refresh')}</button>`;
+}
+
+function ring(a) {
+  return `<span class="score ${a.temp}" title="AI score (0–99)">${a.score}</span>`;
+}
+
+function renderPipeline() {
+  return `<div class="board">${STAGES().map(st => {
+    const ls = W.leads.filter(l => l.stage === st.id && matches(l)).sort((a, b) => lastActivity(b) - lastActivity(a));
+    const total = ls.reduce((s, l) => s + value(l), 0);
+    return `<section class="col" data-stage="${st.id}">
+      <div class="colh"><span class="bar" style="background:${st.color};color:${st.color}"></span><b>${st.label}</b><span class="n">${ls.length}</span><span class="v">${total ? money(total) : ''}</span></div>
+      ${ls.map(card).join('')}
+    </section>`;
+  }).join('')}</div>`;
+}
+
+function card(l) {
+  const a = analyze(l);
+  const nb = nextAction(l, a);
+  return `<article class="card ${UI.fresh.has(l.id) ? 'fresh' : ''}" draggable="true" data-open="${l.id}" data-drag="${l.id}">
+    <div class="t">${srcBadge(l.source)}<div class="nm"><b>${esc(l.name)}</b><small>${rel(lastActivity(l))}</small></div>${ring(a)}</div>
+    <div class="msg">${UI.typing.has(l.id) ? '<i>AI is replying…</i>' : esc(lastText(l))}</div>
+    <div class="f">${a.service ? `<span class="chip tag">${esc(a.service.label)}</span>` : ''}${a.primary && a.temp !== 'hot' ? `<span class="chip tag">${esc(a.primary.label)}</span>` : ''}<span class="val">${money(value(l))}</span></div>
+    ${l.handoff && OPEN.includes(l.stage) ? `<div class="next human">Needs a person (AI paused)</div>` : OPEN.includes(l.stage) ? `<div class="next"><span>Next: </span>${esc(nb.text)}</div>` : ''}
+  </article>`;
+}
+
+function renderInbox() {
+  const ls = W.leads.filter(l => (l.msgs.length || l.call) && matches(l)).sort((a, b) => lastActivity(b) - lastActivity(a));
+  if (!UI.thread || !lead(UI.thread)) UI.thread = window.innerWidth > 860 && ls[0] ? ls[0].id : null;
+  const l = UI.thread ? lead(UI.thread) : null;
+  const list = ls.map(x => {
+    const a = analyze(x);
+    return `<div class="th ${x.id === UI.thread ? 'on' : ''}" data-thread="${x.id}">
+      ${avatar(x, 36)}
+      <div class="mid"><div class="row"><b>${esc(x.name)}</b><small>${rel(lastActivity(x))}</small></div>
+      <p>${UI.typing.has(x.id) ? '<i>AI is replying…</i>' : esc(lastText(x))}</p>
+      <div class="row" style="margin-top:6px">${srcBadge(x.source)}${tempChip(a)}${x.handoff && OPEN.includes(x.stage) ? '<span class="chip hot">Needs a person</span>' : `<span class="chip tag">${stageLabel(x.stage)}</span>`}</div></div>
+      ${x.unread ? '<span class="unread"></span>' : ''}
+    </div>`;
+  }).join('');
+  return `<div class="inbox ${l ? 'open' : ''}"><div class="threads">${list || '<div class="empty">No conversations match.</div>'}</div>
+    <div class="pane">${l ? `
+      <div class="paneh"><button class="x" data-act="back" style="display:${window.innerWidth <= 860 ? 'grid' : 'none'}">${icon('back')}</button>${avatar(l, 34)}<div style="flex:1;min-width:0"><b>${esc(l.name)}</b><br><small>${SOURCES[l.source].label} · ${stageLabel(l.stage)}</small></div><button class="btn gh sm" data-open="${l.id}">Lead details</button></div>
+      ${threadHTML(l)}${composerHTML(l)}` : '<div class="empty">Pick a conversation</div>'}</div></div>`;
+}
+
+function threadHTML(l) {
+  const items = [];
+  if (l.call) items.push(`<div class="m sys"><div class="bub">${icon('phone')} Phone call · ${Math.floor(l.call.dur / 60)}m ${l.call.dur % 60}s · summary in lead details</div></div>`);
+  for (const m of l.msgs) {
+    const who = m.from === 'lead' ? firstName(l) : m.from === 'ai' ? 'AI assistant' : 'You';
+    items.push(`<div class="m ${m.from}"><div class="bub">${esc(m.text)}</div><small>${who} · ${fmtTime(m.ts)}${m.from !== 'lead' ? ' · via ' + SOURCES[m.channel || l.source].label : ''}</small></div>`);
+  }
+  if (UI.typing.has(l.id)) items.push(`<div class="m ai typing"><div class="bub"><span></span><span></span><span></span></div></div>`);
+  return `<div class="thread" data-scroll>${items.join('')}</div>`;
+}
+
+function composerHTML(l) {
+  if (l.handoff && OPEN.includes(l.stage)) {
+    return `<div class="comp"><div class="handoff">${icon('alert')}<span style="flex:1">${esc(l.handoff)}. Reply yourself, or resume the AI.</span><button class="btn sm gh" data-act="resume" data-id="${l.id}">Resume AI</button></div>
+      <div class="row"><textarea id="msg" rows="1" placeholder="Write a personal reply…"></textarea><button class="btn" data-act="send" data-id="${l.id}">${icon('send')}Send</button></div></div>`;
+  }
+  const lastFromLead = l.msgs.length && l.msgs[l.msgs.length - 1].from === 'lead';
+  const d = UI.mode === 'clinic' && !UI.typing.has(l.id) && (lastFromLead || (l.call && !l.msgs.length)) ? draftReply(l) : null;
+  return `<div class="comp">
+    <div class="modes"><div class="seg"><button class="${UI.mode === 'clinic' ? 'on' : ''}" data-mode="clinic">Reply as ${esc(CFG.biz.split(' ')[0])}</button><button class="${UI.mode === 'customer' ? 'on' : ''}" data-mode="customer">Test as customer</button></div>
+    <span class="hint">${UI.mode === 'customer' ? 'Type what a customer might say. The AI answers like it would in production.' : 'Write your own reply, or send the AI draft.'}</span></div>
+    ${d ? `<div class="draft"><p><b>Suggested reply</b>${esc(d.text)}</p><button class="btn ai sm" data-act="usedraft" data-id="${l.id}">Send draft</button></div>` : ''}
+    <div class="row"><textarea id="msg" rows="1" placeholder="${UI.mode === 'customer' ? esc('e.g. "' + (CFG.scripts[1].say[0]) + '"') : 'Write a reply…'}"></textarea><button class="btn ${UI.mode === 'customer' ? 'ai' : ''}" data-act="send" data-id="${l.id}">${icon('send')}Send</button></div>
+  </div>`;
+}
+
+function renderLeads() {
+  const ls = W.leads.filter(matches).map(l => ({ l, a: analyze(l) }));
+  const by = { score: (x, y) => y.a.score - x.a.score, name: (x, y) => x.l.name.localeCompare(y.l.name), value: (x, y) => value(y.l) - value(x.l), recent: (x, y) => lastActivity(y.l) - lastActivity(x.l) }[UI.sort];
+  ls.sort(by);
+  const arrow = k => UI.sort === k ? ' ↓' : '';
+  return `<div class="tblw"><div class="box"><table class="tbl"><thead><tr>
+    <th data-sort="name">Lead${arrow('name')}</th><th>Channel</th><th>Interested in</th><th>Intent</th><th>Stage</th><th data-sort="score">AI score${arrow('score')}</th><th data-sort="value">Value${arrow('value')}</th><th data-sort="recent">Last activity${arrow('recent')}</th>
+  </tr></thead><tbody>${ls.map(({ l, a }) => `<tr data-open="${l.id}">
+    <td><div class="who2">${avatar(l, 28)}<b style="font-weight:600">${esc(l.name)}</b></div></td>
+    <td><div class="who2">${srcBadge(l.source)}${SOURCES[l.source].label}</div></td>
+    <td>${a.service ? esc(a.service.label) : '<span style="color:var(--dim)">Unknown</span>'}</td>
+    <td>${a.primary ? esc(a.primary.label) : '<span style="color:var(--dim)">-</span>'}</td>
+    <td><span class="chip tag">${stageLabel(l.stage)}</span></td>
+    <td>${tempChip(a)}</td>
+    <td class="mono">${money(value(l))}</td>
+    <td style="color:var(--mut)">${rel(lastActivity(l))}</td>
+  </tr>`).join('')}</tbody></table></div></div>`;
+}
+
+function renderCalendar() {
+  const today = new Date();
+  const start = new Date(today); start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7) + 7 * UI.week);
+  const days = [...Array(7)].map((_, i) => new Date(start.getTime() + i * DAY)).filter(d => !CFG.closed.includes(d.getDay()));
+  let html = `<div class="h"></div>` + days.map(d => `<div class="h ${d.toDateString() === today.toDateString() ? 'today' : ''}"><b>${d.getDate()}</b>${DOW[d.getDay()]} · ${MON[d.getMonth()]}</div>`).join('');
+  for (let h = CFG.open; h < CFG.close; h++) {
+    html += `<div class="hr">${fmtTime(new Date(2000, 0, 1, h).getTime())}</div>`;
+    for (const d of days) {
+      const slot = new Date(d); slot.setHours(h, 0, 0, 0);
+      const ap = W.appts.find(a => a.start === slot.getTime());
+      const past = slot.getTime() < Date.now();
+      const l = ap && lead(ap.leadId);
+      html += `<div class="cell ${past ? 'past' : ''}">${l ? `<div class="ap ${ap.done || past ? 'done' : ''}" data-open="${l.id}"><b>${esc(l.name)}</b><small>${esc(ap.title)}</small></div>` : ''}</div>`;
+    }
+  }
+  const upcoming = W.appts.filter(a => a.start > Date.now()).length;
+  const wk = UI.week;
+  return `<div class="cal"><div class="calbar">
+    <div class="seg"><button data-week="${wk - 1}" ${wk <= -1 ? 'disabled' : ''}>‹</button><button class="${wk === 0 ? 'on' : ''}" data-week="0">This week</button><button class="${wk === 1 ? 'on' : ''}" data-week="1">Next week</button><button data-week="${wk + 1}" ${wk >= 2 ? 'disabled' : ''}>›</button></div>
+    <span class="hint">${upcoming} upcoming ${CFG.appt}${upcoming === 1 ? '' : 's'} · open ${esc(CFG.hours)} · reminders 24 h and 2 h before</span></div>
+    <div class="calg" style="--days:${days.length}">${html}</div></div>`;
+}
+
+function autos() {
+  const A = CFG.appt;
+  return [
+    { id: 'reply', name: 'Instant AI reply', desc: `Answers every new message in seconds on every channel, using ${CFG.biz}'s prices, hours and live calendar.`, steps: ['New message', 'Detect intent', 'Draft reply', 'Send'] },
+    { id: 'score', name: 'Score & route hot leads', desc: 'Scores each lead 0–99 with visible reasons. Hot leads (70+) ping the owner on WhatsApp.', steps: ['Lead updated', 'Score', 'If hot', 'Notify owner'] },
+    { id: 'book', name: 'Self-booking', desc: `When a customer picks a slot, the ${A} is created and the lead moves to ${stageLabel('booked')}.`, steps: ['Slot picked', `Create ${A}`, `Move to ${stageLabel('booked')}`, 'Confirm'] },
+    { id: 'remind', name: 'Reminders', desc: `Cuts no-shows with reminders 24 hours and 2 hours before each ${A}.`, steps: [cap(A), 'Wait until −24 h', 'Remind', 'Remind at −2 h'] },
+    { id: 'nudge', name: 'Follow-up nudges', desc: 'No reply in 24 h: a gentle AI follow-up. Still nothing after 3 days: flag for review.', steps: ['No reply 24 h', 'AI follow-up', 'No reply 3 d', 'Flag'] },
+    { id: 'handoff', name: 'Human handoff', desc: `Complaints pause the AI on that thread and alert the ${CFG.biz} manager immediately.`, steps: ['Complaint detected', 'Pause AI', 'Alert manager'] },
+    { id: 'calls', name: 'Call summaries', desc: 'After each call: transcript, summary, budget, action items, and a WhatsApp follow-up with slots.', steps: ['Call ends', 'Transcribe', 'Summarise', 'Follow up'] },
+  ];
+}
+function renderAutomations() {
+  return `<div class="autos">${autos().map(a => `<div class="auto" data-auto="${a.id}">
+    <div class="t"><b>${a.name}</b><span class="lightsw"><button class="sw ${W.autosOn[a.id] ? 'on' : ''}" data-toggleauto="${a.id}" aria-label="Turn ${a.name} on or off"></button></span></div>
+    <p>${esc(a.desc)}</p>
+    <div class="steps">${a.steps.map((s, i) => `${i ? `<span class="arrow">→</span>` : ''}<span class="step ${i === 0 ? 'trig' : ''}">${esc(s)}</span>`).join('')}</div>
+    <div class="runs"><span><b>${W.runs[a.id]}</b> runs</span><span>${W.autosOn[a.id] ? 'Active' : 'Paused'}</span></div>
+  </div>`).join('')}</div>`;
+}
+
+function renderAnalytics() {
+  const ls = W.leads;
+  const week = ls.filter(l => l.created > Date.now() - 7 * DAY);
+  const resp = ls.map(l => { const f = l.msgs.find(m => m.from === 'lead'); const r = f && l.msgs.find(m => m.from !== 'lead' && m.ts > f.ts); return r ? (r.ts - f.ts) / 1000 : null; }).filter(x => x !== null).sort((a, b) => a - b);
+  const median = resp.length ? resp[Math.floor(resp.length / 2)] : 0;
+  const won = ls.filter(l => l.stage === 'won').length, lost = ls.filter(l => l.stage === 'lost').length;
+  const bw = ls.filter(l => ['booked', 'won'].includes(l.stage)).length;
+  const pipe = ls.filter(l => OPEN.includes(l.stage)).reduce((s, l) => s + value(l), 0);
+  const st = STAGES();
+  const funnel = st.slice(0, 5).map((s, i) => ({ s, n: ls.filter(l => st.findIndex(x => x.id === l.stage) >= i && l.stage !== 'lost').length }));
+  const maxF = Math.max(1, ...funnel.map(f => f.n));
+  const rows = Object.keys(SOURCES).map(k => { const x = ls.filter(l => l.source === k); return { k, n: x.length, b: x.filter(l => ['booked', 'won'].includes(l.stage)).length, hot: x.filter(l => analyze(l).temp === 'hot').length }; }).filter(r => r.n);
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (6 - i)); return { d, n: ls.filter(l => l.created >= d.getTime() && l.created < d.getTime() + DAY).length }; });
+  const maxD = Math.max(1, ...days.map(d => d.n));
+  return `<div class="an">
+    <div class="kpis">
+      <div class="kpi"><small>New leads · 7 days</small><b>${week.length}</b><span>${ls.length} in total</span></div>
+      <div class="kpi"><small>Median first reply</small><b>${median < 60 ? Math.round(median) + 's' : Math.round(median / 60) + 'm'}</b><span>AI, all channels</span></div>
+      <div class="kpi"><small>${stageLabel('booked')} or ${stageLabel('won').toLowerCase()}</small><b>${Math.round(bw / Math.max(1, ls.length) * 100)}%</b><span>${bw} of ${ls.length} leads</span></div>
+      <div class="kpi"><small>Win rate (closed)</small><b>${Math.round(won / Math.max(1, won + lost) * 100)}%</b><span>${won} ${stageLabel('won').toLowerCase()} · ${lost} lost</span></div>
+      <div class="kpi"><small>Open pipeline</small><b>${money(pipe)}</b><span>Estimated deal value</span></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>Funnel<small>leads that reached each stage</small></h3><div class="fun">${funnel.map(f => `<div><span>${f.s.label}</span><i style="width:${f.n / maxF * 100}%;background:${f.s.color}"></i><b>${f.n}</b></div>`).join('')}</div></div>
+      <div class="panel"><h3>New leads per day<small>last 7 days</small></h3><div class="bars">${days.map(d => `<div><b>${d.n}</b><i style="height:${d.n / maxD * 100}%"></i><small>${DOW[d.d.getDay()]}</small></div>`).join('')}</div></div>
+      <div class="panel"><h3>By channel</h3><table class="srcs"><thead><tr><th>Channel</th><th class="n">Leads</th><th class="n">Hot</th><th class="n">${stageLabel('booked')} / ${stageLabel('won').toLowerCase()}</th></tr></thead><tbody>${rows.map(r => `<tr><td><div class="who2">${srcBadge(r.k)}${SOURCES[r.k].label}</div></td><td class="n">${r.n}</td><td class="n">${r.hot}</td><td class="n">${r.b}</td></tr>`).join('')}</tbody></table></div>
+    </div>
+    <p class="hint">All numbers are calculated live from the demo data in this browser.</p>
+  </div>`;
+}
+
+/* ---------------------------------------------------------------- lead drawer */
+
+function gauge(a) {
+  return `<div class="gauge ${a.temp}"><b>${a.score}</b><span>/ 99</span></div>`;
+}
+
+function callSummary(l) {
+  const a = analyze(l);
+  const t = l.call.transcript;
+  const caller = t.find(x => x[0] !== 'Desk')[0];
+  const said = t.filter(x => x[0] !== 'Desk').map(x => x[1]).join(' ');
+  const low = said.toLowerCase();
+  let budget = null, m;
+  if ((m = said.match(/(\d+(?:\.\d+)?)\s*(crore|cr)\b/i))) budget = `₹${m[1]} Cr`;
+  else if ((m = said.match(/(\d+(?:\.\d+)?)\s*(lakh|lakhs)\b/i))) budget = `₹${m[1]} L`;
+  else if ((m = said.match(/(\d{2,3})\s*(thousand|k)\b/i))) budget = `₹${m[1]},000`;
+  const items = [];
+  if (a.primary && a.primary.id === 'urgent') items.push(`Prioritise: ${CFG.urgent.label.toLowerCase()}`);
+  if (low.includes('insurance')) items.push('Verify insurance cover before the visit');
+  if (low.includes('exchange')) items.push('Get exchange valuation ready');
+  if (low.includes('notice')) items.push('Ask for a copy of the notice before the meeting');
+  if (a.timeframe) items.push(`Send ${CFG.appt} slots for ${a.timeframe.label.toLowerCase()}`);
+  if (a.needsHuman) items.push('Manager to call back personally');
+  if (!items.length) items.push(`Send a follow-up with ${CFG.appt} slots`);
+  const what = a.service ? lc(a.service.label) : 'an enquiry';
+  const summary = `${caller} called about ${/s$/.test(what) || what.startsWith('an ') ? '' : 'a '}${what}${a.primary && a.primary.id === 'urgent' ? ` (${CFG.urgent.label.toLowerCase()})` : ''}.${budget ? ` Mentioned a budget of about ${budget}.` : ''}${a.timeframe ? ` Wants to come ${a.timeframe.label.toLowerCase()}.` : ''}`;
+  return { summary, items, sentiment: a.negative ? 'Negative' : 'Neutral to positive', budget };
+}
+
+function renderDrawer() {
+  const root = document.getElementById('drawer');
+  const l = UI.sel ? lead(UI.sel) : null;
+  if (!l) { root.innerHTML = ''; return; }
+  const a = analyze(l);
+  const nb = nextAction(l, a);
+  const ap = W.appts.filter(x => x.leadId === l.id).sort((x, y) => x.start - y.start);
+  const tabs = [['overview', 'Overview'], ['chat', 'Conversation'], ...(l.call ? [['call', 'Call']] : []), ['timeline', 'Timeline']];
+  if (!tabs.some(t => t[0] === UI.tab)) UI.tab = 'overview';
+  const maxPts = Math.max(...a.factors.map(f => Math.abs(f.pts)), 1);
+  let body = '';
+  if (UI.tab === 'overview') {
+    body = `
+      <div class="sec"><div class="insight">
+        <div class="top">${gauge(a)}<div class="why"><b>${cap(a.temp)} lead</b><p>${a.primary ? esc(a.primary.label) : 'No clear intent yet'}${a.service ? ' · ' + esc(a.service.label) : ''}${a.timeframe ? ' · ' + a.timeframe.label : ''}${a.negative ? ' · negative tone' : ''}</p></div></div>
+        <div class="factors">${a.factors.map(f => `<div class="factor"><span>${esc(f.label)}</span><span class="fb"><i style="width:${Math.abs(f.pts) / maxPts * 100}%;background:${f.pts < 0 ? 'var(--coral)' : 'var(--ac)'}"></i></span><span class="pts" style="color:${f.pts < 0 ? 'var(--red)' : 'var(--tx)'}">${f.pts > 0 ? '+' : ''}${f.pts}</span></div>`).join('')}</div>
+        <p class="hint">Score = sum of the reasons above (0–99). Hot ≥ 70, warm ≥ 45.</p>
+      </div></div>
+      <div class="sec"><h4>Next best action</h4><div class="nba"><p>${esc(nb.text)}</p>${nb.act === 'reply' ? `<button class="btn ai sm" data-tab="chat">Open conversation</button>` : ''}</div></div>
+      <div class="sec"><h4>Stage</h4><div class="stagepick">${STAGES().map(s => `<button class="${l.stage === s.id ? 'on' : ''}" data-setstage="${s.id}" data-id="${l.id}">${s.label}</button>`).join('')}</div></div>
+      <div class="sec"><h4>Details the AI picked up</h4><dl class="kv">
+        <dt>Channel</dt><dd>${SOURCES[l.source].label}</dd>
+        <dt>Interested in</dt><dd>${a.service ? `${esc(a.service.label)} (from ${priceOf(a.service)})` : 'Not mentioned yet'}</dd>
+        <dt>Intents</dt><dd>${a.intents.length ? a.intents.map(i => esc(i.label)).join(', ') : '-'}</dd>
+        <dt>When</dt><dd>${a.timeframe ? a.timeframe.label : 'Not mentioned'}</dd>
+        <dt>${cap(CFG.appt)}s</dt><dd>${ap.length ? ap.map(x => `${fmtSlot(x.start)} · ${esc(x.title)}`).join('<br>') : 'None yet'}</dd>
+        <dt>First seen</dt><dd>${rel(l.created)}</dd>
+      </dl></div>`;
+  } else if (UI.tab === 'chat') {
+    body = threadHTML(l) + composerHTML(l);
+  } else if (UI.tab === 'call') {
+    const cs = callSummary(l);
+    body = `<div class="sec"><div class="callsum"><h4>Call summary (generated)</h4><p>${esc(cs.summary)}</p>
+        <b style="font-weight:700;font-size:12.5px">Action items</b><ul>${cs.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+        <dl class="kv"><dt>Sentiment</dt><dd>${cs.sentiment}</dd><dt>Interested in</dt><dd>${a.service ? esc(a.service.label) : '-'}</dd><dt>Budget</dt><dd>${cs.budget || 'Not mentioned'}</dd><dt>Duration</dt><dd>${Math.floor(l.call.dur / 60)}m ${l.call.dur % 60}s</dd></dl></div></div>
+      <div class="sec"><h4>Transcript</h4><div class="tr">${l.call.transcript.map(([w, s]) => `<div><b>${esc(w === 'Desk' ? CFG.biz.split(' ')[0] : w)}</b><span>${esc(s)}</span></div>`).join('')}</div></div>`;
+  } else {
+    body = `<div class="sec"><div class="tl">${[...l.events].sort((x, y) => y.ts - x.ts).map(e => `<div class="tli"><span class="d"></span><span>${esc(e.text)}</span><small>${rel(e.ts)}</small></div>`).join('')}</div></div>`;
+  }
+  root.innerHTML = `<div class="scrim" data-act="close"></div><aside class="drawer" role="dialog" aria-label="${esc(l.name)}">
+    <div class="dh">${avatar(l, 38)}<div class="who"><b>${esc(l.name)}</b><small>${SOURCES[l.source].label} · ${stageLabel(l.stage)} · ${money(value(l))}</small></div><button class="x" data-act="close" aria-label="Close">${icon('x')}</button></div>
+    <div class="dmeta">${tempChip(a)}${a.primary ? `<span class="chip tag">${esc(a.primary.label)}</span>` : ''}${a.service ? `<span class="chip tag">${esc(a.service.label)}</span>` : ''}${l.handoff && OPEN.includes(l.stage) ? '<span class="chip hot">Needs a person</span>' : ''}</div>
+    <div class="tabs">${tabs.map(([k, v]) => `<button class="${UI.tab === k ? 'on' : ''}" data-tab="${k}">${v}</button>`).join('')}</div>
+    <div class="dbody">${body}</div>
+  </aside>`;
+}
+
+function renderPicker() {
+  const root = document.getElementById('picker');
+  if (!UI.picker) { root.innerHTML = ''; return; }
+  root.innerHTML = `<div class="pick" data-act="closepicker"><div class="pickbox" role="dialog" aria-label="Choose an industry">
+    <h2>One AI front desk, <i>any service business.</i></h2>
+    <p>Pick an industry. Each has its own pipeline wording, services and prices, urgent triggers, call scripts and demo leads, all running on the same lead engine.</p>
+    <div class="pgrid">${Object.entries(IND).map(([id, c]) => `<button class="pcard ${id === UI.ind ? 'on' : ''}" data-ind="${id}" style="--pac:${c.ac}">
+      <span class="tile">${icon(c.icon)}</span><span><b>${esc(c.label)}</b><small>${esc(c.biz)}</small></span><p>${esc(c.pitch)}</p></button>`).join('')}</div>
+    <div class="foot"><span class="hint">Fictional businesses. Data stays in your browser.</span><button class="btn gh sm" data-act="closepicker">Close</button></div>
+  </div></div>`;
+}
+
+function render() {
+  renderSide(); renderHead();
+  const ae = document.activeElement;
+  const focusedQ = ae && ae.id === 'q', focusedMsg = ae && ae.id === 'msg';
+  const typed = document.getElementById('msg') ? document.getElementById('msg').value : '';
+  const views = { pipeline: renderPipeline, inbox: renderInbox, leads: renderLeads, calendar: renderCalendar, automations: renderAutomations, analytics: renderAnalytics };
+  document.getElementById('view').innerHTML = views[UI.view]();
+  renderDrawer(); renderPicker();
+  const msg = document.getElementById('msg'); if (msg && typed) msg.value = typed;
+  if (msg && (UI.focusMsg || focusedMsg)) msg.focus();
+  document.querySelectorAll('[data-scroll]').forEach(el => el.scrollTop = el.scrollHeight);
+  if (focusedQ) { const q = document.getElementById('q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+}
+
+/* ---------------------------------------------------------------- toasts */
+
+function toast(text, ic = 'info', hot = false) {
+  if (QUIET) return;
+  const el = document.createElement('div');
+  el.className = 'toast' + (hot ? ' hotT' : '');
+  el.innerHTML = icon(ic) + '<span>' + esc(text) + '</span>';
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 4200);
+}
+function flashAuto(id) {
+  if (QUIET) return;
+  requestAnimationFrame(() => { const el = document.querySelector(`[data-auto="${id}"]`); if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } });
+}
+
+/* ---------------------------------------------------------------- events */
+
+function switchIndustry(id) {
+  if (UI.live) setLive(false);
+  UI.typing.clear(); UI.sel = null; UI.thread = null; UI.q = ''; UI.week = 0; UI.picker = false;
+  useIndustry(id);
+  render();
+  toast(`Switched to ${CFG.biz} (${CFG.label.toLowerCase()})`, CFG.icon);
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-nav],[data-open],[data-thread],[data-act],[data-tab],[data-mode],[data-chan],[data-setstage],[data-toggleauto],[data-sort],[data-week],[data-ind]');
+  if (!t) return;
+  const d = t.dataset;
+  // clicks inside the picker box only close it via the Close button
+  if (d.act === 'closepicker' && t.classList.contains('pick') && e.target.closest('.pickbox')) return;
+  if (d.nav || d.thread || d.open || d.act === 'close') UI.focusMsg = false;
+  if (d.ind) { switchIndustry(d.ind); return; }
+  if (d.week !== undefined) { if (!t.disabled) { UI.week = Math.max(-1, Math.min(2, Number(d.week))); render(); } return; }
+  if (d.nav) { UI.view = d.nav; UI.sel = null; render(); document.getElementById('view').scrollTop = 0; return; }
+  if (d.chan) { W.autoReply[d.chan] = !W.autoReply[d.chan]; save(); render(); toast(`AI auto-reply ${W.autoReply[d.chan] ? 'on' : 'off'} for ${SOURCES[d.chan].label}`); return; }
+  if (d.toggleauto) { W.autosOn[d.toggleauto] = !W.autosOn[d.toggleauto]; save(); render(); return; }
+  if (d.sort) { UI.sort = d.sort; render(); return; }
+  if (d.setstage) { moveStage(lead(+d.id), d.setstage, 'by you'); save(); render(); return; }
+  if (d.tab) { UI.tab = d.tab; renderDrawer(); document.querySelectorAll('[data-scroll]').forEach(el => el.scrollTop = el.scrollHeight); return; }
+  if (d.mode) { UI.mode = d.mode; render(); const m = document.getElementById('msg'); if (m) m.focus(); return; }
+  if (d.thread) { UI.thread = +d.thread; const l = lead(UI.thread); if (l) l.unread = false; save(); render(); return; }
+  if (d.open && !d.act) { UI.sel = +d.open; UI.tab = 'overview'; const l = lead(UI.sel); if (l) l.unread = false; save(); render(); return; }
+  switch (d.act) {
+    case 'close': UI.sel = null; renderDrawer(); break;
+    case 'back': UI.thread = null; render(); break;
+    case 'picker': UI.picker = true; renderPicker(); break;
+    case 'closepicker': UI.picker = false; renderPicker(); break;
+    case 'sim': simulateLead(); break;
+    case 'live': setLive(!UI.live); toast(UI.live ? 'Live demo: a new lead arrives every 22 seconds' : 'Live demo paused'); break;
+    case 'reset':
+      if (confirm(`Reset the ${CFG.label.toLowerCase()} demo data in this browser?`)) { setLive(false); delete S.ws[UI.ind]; UI.sel = null; UI.thread = null; useIndustry(UI.ind); render(); toast('Demo data reset'); }
+      break;
+    case 'usedraft': { const l = lead(+d.id); applyReply(l); save(); render(); break; }
+    case 'resume': { const l = lead(+d.id); l.handoff = null; addEvent(l, 'AI resumed by you'); save(); render(); break; }
+    case 'send': {
+      const l = lead(+d.id); const box = document.getElementById('msg'); const text = box.value.trim();
+      if (!text) { box.focus(); return; }
+      box.value = ''; UI.focusMsg = true;
+      if (UI.mode === 'customer' && !(l.handoff && OPEN.includes(l.stage))) { send(l, 'lead', text); save(); render(); aiRespond(l, 1400); }
+      else { send(l, 'agent', text); save(); render(); }
+      break;
+    }
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (UI.picker) { UI.picker = false; renderPicker(); } else if (UI.sel) { UI.sel = null; renderDrawer(); } }
+  if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'msg') { e.preventDefault(); const b = document.querySelector('[data-act="send"]'); if (b) b.click(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'q') { UI.q = e.target.value; render(); } });
+document.addEventListener('dragstart', e => { const c = e.target.closest('[data-drag]'); if (!c) return; e.dataTransfer.setData('text/plain', c.dataset.drag); e.dataTransfer.effectAllowed = 'move'; c.classList.add('dragging'); });
+document.addEventListener('dragend', e => { const c = e.target.closest('[data-drag]'); if (c) c.classList.remove('dragging'); document.querySelectorAll('.col.drop').forEach(x => x.classList.remove('drop')); });
+document.addEventListener('dragover', e => { const col = e.target.closest('.col'); if (!col) return; e.preventDefault(); document.querySelectorAll('.col.drop').forEach(x => x !== col && x.classList.remove('drop')); col.classList.add('drop'); });
+document.addEventListener('drop', e => {
+  const col = e.target.closest('.col'); if (!col) return; e.preventDefault();
+  const l = lead(+e.dataTransfer.getData('text/plain')); if (!l) return;
+  moveStage(l, col.dataset.stage, 'dragged by you'); save(); render();
+});
+window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (IND[id] && id !== UI.ind) switchIndustry(id); });
+setInterval(() => { const ae = document.activeElement; if (!ae || (ae.id !== 'msg' && ae.id !== 'q')) render(); }, 30000);
+window.addEventListener('resize', () => { if (UI.view === 'inbox') render(); });
+
+/* ---------------------------------------------------------------- start */
+
+S = load();
+const fromHash = location.hash.slice(1);
+useIndustry(IND[fromHash] ? fromHash : S.ind);
+if (!IND[fromHash] && !localStorage.getItem(KEY + '-seen')) UI.picker = true;
+localStorage.setItem(KEY + '-seen', '1');
+render();
+</script>
+</body>
+</html>
