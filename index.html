@@ -191,6 +191,7 @@ section{padding:96px 0}
 .view{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--frame)}
 .view iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform-origin:0 0;transform:scale(var(--s,.4));pointer-events:none;opacity:0;transition:opacity .8s}
 .view iframe.ld{opacity:1}
+.view img.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .view .ph{position:absolute;inset:0;display:grid;place-items:center;font:500 11px var(--mono);color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
 .dm .dt{display:flex;justify-content:space-between;align-items:end;gap:16px;padding:16px 10px 8px}
 .dm h3{font-size:24px;letter-spacing:-.035em;font-weight:600;line-height:1.1}.dm h3 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--t2)}
@@ -446,35 +447,35 @@ section{padding:96px 0}
 <section id="demos">
  <div class="shead" data-rv><b>04</b>Live demos<i></i></div>
  <h2 class="sec">Things you can <em>click through.</em></h2>
- <p class="lead2" data-rv>Front-end demos I designed and built by hand, with no templates or chart libraries. The previews below are the real pages, running live. Hover to scroll one, click to open it.</p>
+ <p class="lead2" data-rv>Front-end demos I designed and built by hand, with no templates or chart libraries. Hover a preview to load the real page and scroll through it, or click to open it.</p>
  <div class="demos">
   <a class="card dm d1" data-rv href="dashboards/?v=3" data-src="dashboards/?v=3#overview">
-   <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>andrews369369.github.io/dashboards</span><em>live</em></div><div class="view"><div class="ph">Loading preview</div></div></div>
+   <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>andrews369369.github.io/dashboards</span><em>live</em></div><div class="view"><img class="shot" src="previews/dashboards.webp" alt="Screenshot of Ledger" width="1200" height="750" loading="lazy" decoding="async"></div></div>
    <div class="dt"><div><h3>Ledger, <em>analytics dashboard</em></h3><p>Seven pages: revenue, customers, products, marketing, pipelines and AI usage, drawn as hand-built SVG charts with cross-filters and CSV export.</p></div><span class="arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div>
    <div class="chips"><span>JavaScript</span><span>SVG charts</span><span>Sample data</span></div>
   </a>
   <a class="card dm d2" data-rv href="shop/" data-src="shop/">
-   <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>andrews369369.github.io/shop</span><em>live</em></div><div class="view"><div class="ph">Loading preview</div></div></div>
+   <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>andrews369369.github.io/shop</span><em>live</em></div><div class="view"><img class="shot" src="previews/shop.webp" alt="Screenshot of Hollis &amp; Vale" width="1200" height="750" loading="lazy" decoding="async"></div></div>
    <div class="dt"><div><h3>Hollis &amp; Vale, <em>storefront</em></h3><p>A Shopify-style shop with collections, filters, product pages, reviews and a working cart. Fictional brand, no payments.</p></div><span class="arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div>
    <div class="chips"><span>SPA routing</span><span>Cart</span><span>Responsive</span></div>
   </a>
   <a class="card dm d3" data-rv href="explore/" data-src="explore/?embed=1">
-   <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>andrews369369.github.io/explore</span><em>live</em></div><div class="view"><div class="ph">Loading preview</div></div></div>
+   <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>andrews369369.github.io/explore</span><em>live</em></div><div class="view"><img class="shot" src="previews/explore.webp" alt="Screenshot of Index" width="1200" height="750" loading="lazy" decoding="async"></div></div>
    <div class="dt"><div><h3>Index, <em>skills &amp; MCP explorer</em></h3><p>Search 900+ MCP servers, connectors, skills and plugins from GitHub and the MCP Registry, with stacked filters and top-five boards.</p></div><span class="arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div>
    <div class="chips"><span>GitHub API</span><span>MCP Registry</span><span>Filters</span></div>
   </a>
   <a class="card dm d4" data-rv href="demos/" data-src="demos/">
-   <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>andrews369369.github.io/demos</span><em>live</em></div><div class="view"><div class="ph">Loading preview</div></div></div>
+   <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>andrews369369.github.io/demos</span><em>live</em></div><div class="view"><img class="shot" src="previews/demos.webp" alt="Screenshot of AI builds" width="1200" height="750" loading="lazy" decoding="async"></div></div>
    <div class="dt"><div><h3>AI builds, <em>walkthroughs</em></h3><p>Interactive replays of the RAG, text-to-SQL, agent and MCP projects below, using recorded output from the real code.</p></div><span class="arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div>
    <div class="chips"><span>RAG</span><span>Text-to-SQL</span><span>Agent</span><span>MCP</span></div>
   </a>
   <a class="card dm d5" data-rv href="crm/?v=3" data-src="crm/?v=3#dental">
-   <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>andrews369369.github.io/crm</span><em>live</em></div><div class="view"><div class="ph">Loading preview</div></div></div>
+   <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>andrews369369.github.io/crm</span><em>live</em></div><div class="view"><img class="shot" src="previews/crm.webp" alt="Screenshot of Leadflow" width="1200" height="750" loading="lazy" decoding="async"></div></div>
    <div class="dt"><div><h3>Leadflow, <em>AI lead CRM</em></h3><p>An AI front desk for eight kinds of service business, from clinics and salons to car dealers and law firms. One inbox for WhatsApp, Instagram, web, email and calls, with instant replies, explainable lead scores, self-booking and call summaries.</p></div><span class="arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div>
    <div class="chips"><span>8 industries</span><span>Lead scoring</span><span>Self-booking</span><span>Pipeline</span></div>
   </a>
   <a class="card dm d6" data-rv href="waymark/" data-src="waymark/">
-   <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>andrews369369.github.io/waymark</span><em>live</em></div><div class="view"><div class="ph">Loading preview</div></div></div>
+   <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>andrews369369.github.io/waymark</span><em>live</em></div><div class="view"><img class="shot" src="previews/waymark.webp" alt="Screenshot of Waymark" width="1200" height="750" loading="lazy" decoding="async"></div></div>
    <div class="dt"><div><h3>Waymark, <em>ride-hailing platform</em></h3><p>A website with a rider app, a driver app and an operations console that stay in step across browser tabs: upfront fares, live car tracking, trip requests, earnings, driver approval and refunds. Concept demo with made-up data and no real payments.</p></div><span class="arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div>
    <div class="chips"><span>JavaScript</span><span>SVG maps</span><span>Rider + driver + console</span><span>Responsive</span></div>
   </a>
@@ -607,12 +608,14 @@ $$(".sk .card").forEach(function(c){$$(".chips span",c).forEach(function(s,j){s.
 var views=$$(".dm");
 function fit(){views.forEach(function(d){var v=$(".view",d);v.style.setProperty("--s",(v.clientWidth/1440).toFixed(4))})}
 if(window.ResizeObserver){var ro=new ResizeObserver(fit);views.forEach(function(d){ro.observe($(".view",d))})}else addEventListener("resize",fit);fit();
-var load=function(d){if(d.dataset.on)return;d.dataset.on=1;var f=document.createElement("iframe");f.src=d.dataset.src;f.title=$("h3",d).textContent+" preview";f.tabIndex=-1;f.setAttribute("aria-hidden","true");f.loading="lazy";f.onload=function(){f.classList.add("ld");try{var s=f.contentDocument.createElement("style");s.textContent="html{scrollbar-width:none}::-webkit-scrollbar{display:none}#pre{display:none!important}";f.contentDocument.head.appendChild(s)}catch(e){}};$(".view",d).appendChild(f)};
-if(window.IntersectionObserver){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){load(e.target);io.unobserve(e.target)}})},{rootMargin:"300px"});views.forEach(function(d){io.observe(d)})}else views.forEach(load);
-views.forEach(function(d){var raf,y=0;
- d.addEventListener("pointerenter",function(){if(reduce)return;var f=$("iframe",d);if(!f)return;var w;try{w=f.contentWindow;w.document}catch(e){return}cancelAnimationFrame(raf);
-  (function step(){var max=w.document.documentElement.scrollHeight-w.innerHeight;y=Math.min(max,y+2.2);w.scrollTo(0,y);if(y<max)raf=requestAnimationFrame(step)})()});
- d.addEventListener("pointerleave",function(){cancelAnimationFrame(raf);var f=$("iframe",d);if(!f)return;try{f.contentWindow.scrollTo({top:0,behavior:"smooth"})}catch(e){}y=0})});
+var canHover=matchMedia("(hover:hover) and (pointer:fine)").matches;
+/* a still image shows by default; the live page loads only while the card is hovered, and is removed after */
+var load=function(d){if(d.dataset.on)return;d.dataset.on=1;var f=document.createElement("iframe");f.src=d.dataset.src;f.title=$("h3",d).textContent+" preview";f.tabIndex=-1;f.setAttribute("aria-hidden","true");f.onload=function(){f.classList.add("ld");try{var s=f.contentDocument.createElement("style");s.textContent="html{scrollbar-width:none}::-webkit-scrollbar{display:none}#pre{display:none!important}";f.contentDocument.head.appendChild(s)}catch(e){}if(d._go)d._go(f)};$(".view",d).appendChild(f)};
+views.forEach(function(d){var raf,y=0,t;
+ d._go=function(f){if(reduce||!d.matches(":hover"))return;var w;try{w=f.contentWindow;w.document}catch(e){return}cancelAnimationFrame(raf);
+  (function step(){var max=w.document.documentElement.scrollHeight-w.innerHeight;y=Math.min(max,y+2.2);w.scrollTo(0,y);if(y<max)raf=requestAnimationFrame(step)})()};
+ d.addEventListener("pointerenter",function(){if(!canHover)return;clearTimeout(t);var f=$("iframe",d);if(f&&f.classList.contains("ld"))d._go(f);else load(d)});
+ d.addEventListener("pointerleave",function(){cancelAnimationFrame(raf);y=0;clearTimeout(t);t=setTimeout(function(){var f=$("iframe",d);if(f)f.remove();delete d.dataset.on},250)})});
 
 /* progress bar, rail, nav hide on scroll down */
 var bar=$("#bar"),nav=$("#nav"),railLinks=$$("#rail a"),secs=railLinks.map(function(a){return document.getElementById(a.dataset.s)}),navLinks=$$("nav a.l"),lastY=0;
