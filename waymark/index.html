@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Waymark: the price before the ride</title>
+<meta name="description" content="Concept demo of a ride-hailing platform: rider app, driver app and operations console.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23101c2e'/%3E%3Cpath d='M7 23V11h9v10h9V9' fill='none' stroke='%23cfe0f5' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+html{scroll-behavior:smooth}
+body{overflow-x:hidden}
+.wrap{max-width:1220px;margin:0 auto;padding:0 24px}
+section{padding:110px 0;position:relative}
+.h2{font-size:clamp(32px,4vw,52px);margin:14px 0 18px;letter-spacing:-.028em}
+.lead{color:var(--mut);max-width:52ch;font-size:18px}
+
+/* header */
+.bar.site{position:sticky;top:0;z-index:40;transition:box-shadow .25s}
+.bar.site.scrolled{box-shadow:0 1px 0 rgba(16,28,46,.12),0 12px 30px -14px rgba(16,28,46,.4)}
+.bar .links{display:flex;gap:2px;margin-left:auto}
+.bar .links a{padding:8px 14px;border-radius:999px;text-decoration:none;font:600 14.5px var(--sans);transition:background .15s}
+.bar .links a:hover{background:rgba(16,28,46,.08)}
+.bar.site nav{margin-left:10px}
+.bar.site nav a{background:var(--ink);color:#fff;margin-left:4px}
+.bar.site nav a:hover{background:var(--ink2)}
+@media (max-width:1060px){.bar .links{display:none}.bar.site nav{margin-left:auto}}
+@media (max-width:900px){.bar.site nav a{margin-left:0}}
+
+/* hero */
+.hero{background:var(--lime);padding:34px 0 90px;overflow:hidden;position:relative}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:46px;align-items:center}
+.hero h1{font-size:clamp(44px,6.4vw,88px);line-height:1.04;letter-spacing:-.035em;margin-top:10px}
+.hero h1 .ln{display:block;overflow:hidden;padding:0 .04em .16em 0;margin-bottom:-.12em}
+.hero h1 .ln>span{display:block;animation:up 1s cubic-bezier(.2,.8,.2,1) both}
+.hero h1 .ln:nth-child(2)>span{animation-delay:.1s}
+.hero h1 .ln:nth-child(3)>span{animation-delay:.2s}
+@keyframes up{from{transform:translateY(110%)}to{transform:none}}
+.mark{position:relative;display:inline-block}
+.squig{position:absolute;left:-2%;bottom:-.06em;width:104%;height:.2em;overflow:visible}
+.squig path{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s cubic-bezier(.6,0,.2,1) .85s forwards;vector-effect:non-scaling-stroke}
+.fade{animation:fade .9s cubic-bezier(.2,.7,.2,1) both}
+.fade.d1{animation-delay:.4s}.fade.d2{animation-delay:.55s}.fade.d3{animation-delay:.7s}
+@keyframes fade{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.lede{font-size:19px;max-width:42ch;margin:26px 0 26px;color:#26364f}
+.try{font:700 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;color:#33496a}
+.pills{display:flex;flex-wrap:wrap;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:10px 20px 10px 14px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;text-decoration:none;font:600 16px var(--sans);transition:transform .15s,box-shadow .2s,background .15s}
+.pill.dark{background:var(--ink);color:#fff}
+.pill small{font-weight:500;color:var(--mut);font-size:13.5px}
+.pill.dark small{color:#a8abb2}
+.pill:hover{transform:translateY(-3px);box-shadow:0 12px 22px -10px rgba(16,28,46,.55)}
+.pill svg.i{width:20px;height:20px}
+
+/* hero scene: a drawn night street */
+.scene{position:relative;height:560px;border-radius:34px;overflow:hidden;background:linear-gradient(180deg,#0f1424 0%,#1b2140 55%,#2a2a48 100%);box-shadow:0 40px 80px -36px rgba(16,28,46,.65);border:1.5px solid var(--ink)}
+.scene .sky{position:absolute;left:0;bottom:90px;width:100%;height:380px}
+.scene .glow{position:absolute;right:70px;top:60px;width:110px;height:110px;border-radius:50%;background:#f7e7b4;box-shadow:0 0 90px 30px rgba(247,231,180,.25)}
+.scene .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+.sky .win{fill:#ffd98a}
+.sky .win.tw{animation:tw 4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.15}}
+.road{position:absolute;left:0;right:0;bottom:0;height:92px;background:#0b0d12;overflow:hidden}
+.road:before{content:"";position:absolute;left:0;right:0;top:42px;height:4px;background:repeating-linear-gradient(90deg,#eef1f5 0 40px,transparent 40px 90px);animation:lane 1.1s linear infinite;opacity:.7}
+@keyframes lane{to{background-position:-90px 0}}
+.carside{position:absolute;left:-260px;width:200px;height:auto}
+.carside.c1{bottom:26px;animation:drive 6s linear infinite}
+.carside.c2{bottom:6px;width:160px;animation:drive 9s linear -4s infinite}
+.carside .spin{transform-box:fill-box;transform-origin:center;animation:spin .5s linear infinite}
+.carside .beam{animation:flick 3s ease-in-out infinite}
+@keyframes drive{from{left:-220px}to{left:calc(100% + 20px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flick{50%{opacity:.5}}
+.ridecard{position:absolute;left:22px;right:22px;bottom:112px;max-width:380px;background:#fff;border-radius:24px;padding:16px 18px;box-shadow:0 24px 50px -18px rgba(0,0,0,.6);animation:fade .8s .9s both}
+.ridecard .legs{display:grid;gap:5px;font-weight:600}
+.ridecard .legs div{display:flex;gap:10px;align-items:center}
+.ridecard .legs i{width:11px;height:11px;border-radius:50%;background:var(--lime);border:2px solid var(--ink);flex:none}
+.ridecard .legs div+div i{border-radius:3px;background:var(--ink)}
+.ridecard .price{font:700 40px/1 var(--disp);letter-spacing:-.028em;margin-top:12px}
+.ridecard .meta{font-size:13px;color:var(--mut)}
+.ridecard .who{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule);font-weight:600;font-size:14px}
+.ridecard .who .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(24,121,78,.5);animation:ping 1.6s ease-out infinite}
+@keyframes ping{to{box-shadow:0 0 0 10px rgba(24,121,78,0)}}
+.ridecard .who span{animation:fade .4s both}
+.badge{position:absolute;top:22px;left:22px;display:flex;gap:8px;align-items:center;background:var(--lime);color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px;font:700 13px var(--sans)}
+.badge:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink);animation:tw 1.2s steps(2) infinite}
+
+/* ticker */
+.ticker{background:var(--ink);color:var(--lime);overflow:hidden;white-space:nowrap}
+.ticker .track{display:inline-flex;animation:marq 40s linear infinite}
+.ticker span{font:700 24px var(--disp);letter-spacing:-.02em;padding:18px 0 18px 34px;display:inline-flex;gap:34px;align-items:center}
+.ticker span:after{content:"";width:10px;height:10px;border-radius:50%;background:#fff}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* reveal on scroll */
+.js [data-reveal]{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.js [data-reveal].in{opacity:1;transform:none}
+
+/* fares */
+.fares-grid{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:18px;margin-top:40px}
+.quote{background:#fff;border:1.5px solid var(--ink);border-radius:30px;padding:24px;display:grid;gap:14px;align-content:start}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fixed{background:var(--ink);color:#fff;border-radius:22px;padding:16px 18px}
+.fixed .eyebrow{color:var(--lime)}
+.fixed b{display:block;font:700 52px/1 var(--disp);letter-spacing:-.03em;margin:6px 0 4px}
+.fixed span{font-size:13px;color:#b9bbc2}
+.mapcard{position:relative;border:1.5px solid var(--ink);border-radius:30px;overflow:hidden;min-height:560px;background:#eaedf1}
+.mapcard .tag-live{position:absolute;top:16px;left:16px;z-index:2;background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px;font:700 13px var(--sans);display:flex;gap:8px;align-items:center}
+.mapcard .tag-live:before{content:"";width:8px;height:8px;border-radius:50%;background:#d23a2f;animation:tw 1.2s steps(2) infinite}
+
+/* feature rows */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:70px;align-items:center}
+.feats{display:grid;gap:22px;margin:30px 0 32px}
+.feat{display:grid;grid-template-columns:52px 1fr;gap:16px}
+.feat .ic{width:52px;height:52px;border-radius:16px;background:var(--lime);border:1.5px solid var(--ink);display:grid;place-items:center}
+.feat .ic svg.i{width:24px;height:24px}
+.feat h3{font-size:22px;margin-bottom:5px;letter-spacing:-.03em}
+.feat p{color:var(--mut)}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.riders{background:#fff}
+
+/* phone with a looping ride */
+.phone{position:relative;background:#0a1220;border-radius:52px;padding:11px;box-shadow:0 50px 90px -34px rgba(16,28,46,.6),0 0 0 1.5px #354a6a}
+.phone .screen{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:var(--paper)}
+.notch{position:absolute;top:10px;left:50%;width:100px;height:28px;background:#0a1220;border-radius:20px;transform:translateX(-50%);z-index:3}
+.showphone{display:grid;place-items:center;position:relative}
+.showphone:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:var(--lime);border:1.5px solid var(--ink);top:50%;left:50%;transform:translate(-50%,-50%)}
+.demo-phone{width:330px;height:680px;animation:bob 7s ease-in-out infinite}
+.demo-phone .screen{display:flex;flex-direction:column}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.ph-top{display:flex;justify-content:space-between;align-items:center;padding:14px 28px 6px;font:700 13px var(--sans);flex:none;background:var(--paper)}
+.ph-top i{display:inline-block;width:22px;height:11px;border:1.5px solid var(--ink);border-radius:4px;position:relative}
+.ph-top i:after{content:"";position:absolute;inset:1.5px 6px 1.5px 1.5px;background:var(--ink);border-radius:2px}
+.screen .map{flex:1;min-height:0;height:auto}
+.sheet{flex:none;background:var(--paper);border-radius:24px 24px 0 0;margin-top:-22px;position:relative;padding:12px 18px 22px;min-height:200px;box-shadow:0 -10px 26px rgba(16,28,46,.14)}
+.sheet:before{content:"";display:block;width:40px;height:5px;border-radius:9px;background:#c8ced8;margin:0 auto 12px}
+.sheet .in{animation:fade .45s both;display:grid;gap:10px}
+.sheet h4{font:700 24px/1 var(--disp);letter-spacing:-.022em}
+.sheet .avatar{width:40px;height:40px;font-size:15px}
+.sheet .stars svg.i{width:24px;height:24px;fill:var(--ink)}
+.floaty{position:absolute;z-index:3;background:#fff;border:1.5px solid var(--ink);border-radius:20px;padding:12px 16px;box-shadow:0 22px 40px -18px rgba(16,28,46,.5);animation:bob 6s ease-in-out infinite}
+.floaty b{display:block;font:700 26px/1 var(--disp);letter-spacing:-.025em}
+.floaty small{font:600 12px var(--sans);color:var(--mut)}
+.floaty.f1{left:0;top:110px}
+.floaty.f2{right:0;bottom:150px;animation-delay:-3s;background:var(--ink);color:#fff}
+.floaty.f2 small{color:#a8abb2}
+
+/* drivers */
+.drivers{background:var(--ink);color:#eef1f5}
+.drivers .eyebrow{color:var(--lime)}
+.drivers .lead,.drivers .feat p{color:#a8abb2}
+.drivers .feat .ic{border-color:var(--lime)}
+.drivers .btn.line{background:transparent;color:#fff;border-color:#fff}
+.drivers .btn.line:hover{background:#fff;color:var(--ink)}
+.earn{background:#18263b;border:1.5px solid #2c3e5a;border-radius:32px;padding:26px;display:grid;gap:18px;max-width:500px}
+.earn .big{font-size:64px;color:var(--lime)}
+.earn .bars{height:170px}
+.earn .bars i{background:#354a6a;height:0;transition:height 1s cubic-bezier(.2,.8,.2,1)}
+.earn .bars div:last-child i{background:var(--lime);border:0}
+.earn .bars div{color:#8e9098}
+.req{background:var(--lime);color:var(--ink);border-radius:22px;padding:16px 18px;display:grid;gap:10px}
+.req .cd{height:6px;border-radius:9px;background:rgba(16,28,46,.18);overflow:hidden}
+.req .cd i{display:block;height:100%;width:100%;background:var(--ink);border-radius:9px}
+.in .req .cd i{animation:cd 5s linear infinite}
+@keyframes cd{from{width:100%}to{width:0}}
+.req .acc{background:var(--ink);color:var(--lime);border-radius:999px;text-align:center;padding:9px;font-weight:700}
+.in .req .acc{animation:press 5s ease infinite}
+@keyframes press{0%,60%{transform:none}65%{transform:scale(.95)}70%,100%{transform:none}}
+
+/* safety */
+.idcard{background:#fff;border:1.5px solid var(--ink);border-radius:30px;box-shadow:0 30px 60px -30px rgba(16,28,46,.45);padding:26px;max-width:440px;position:relative}
+.idcard .top{display:flex;gap:16px;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--rule)}
+.idcard .ph{width:78px;height:78px;border-radius:50%;background:var(--lime);border:1.5px solid var(--ink);display:grid;place-items:center;font:700 28px var(--disp)}
+.idcard ul{list-style:none;display:grid;gap:12px;margin-top:18px}
+.idcard li{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.idcard li .chip{opacity:0;transform:translateX(12px);transition:.4s cubic-bezier(.2,.7,.2,1)}
+.in .idcard li .chip{opacity:1;transform:none}
+.in .idcard li:nth-child(2) .chip{transition-delay:.35s}.in .idcard li:nth-child(3) .chip{transition-delay:.7s}.in .idcard li:nth-child(4) .chip{transition-delay:1.05s}
+.stamp{position:absolute;right:-16px;top:-20px;background:var(--ink);color:var(--lime);font:700 18px var(--disp);padding:9px 16px;border-radius:999px;transform:rotate(-7deg) scale(0);transition:transform .45s cubic-bezier(.2,.9,.3,1.4) 1.5s}
+.in .stamp{transform:rotate(-7deg) scale(1)}
+.four{display:grid;grid-template-columns:1fr 1fr;gap:28px 30px;margin-top:30px}
+.four h3{font-size:21px;margin:12px 0 5px;letter-spacing:-.03em}
+.four p{color:var(--mut)}
+.four .ic{width:46px;height:46px;border-radius:14px;background:#fff;border:1.5px solid var(--ink);display:grid;place-items:center}
+
+/* live apps */
+.apps{background:var(--lime);overflow:hidden}
+.apps .lead{color:#26364f}
+.apps .eyebrow{color:#33496a}
+.devices{position:relative;margin:56px auto 0;max-width:980px;padding:0 90px 70px}
+.laptop{display:block;text-decoration:none}
+.lid{background:#0a1220;padding:16px 16px 20px;border-radius:22px 22px 0 0;position:relative}
+.base{height:18px;margin:0 -60px;background:linear-gradient(#d2d3d6,#8f9298);border-radius:0 0 16px 16px;position:relative}
+.base:after{content:"";position:absolute;left:50%;top:0;width:120px;height:7px;margin-left:-60px;background:#7d8086;border-radius:0 0 8px 8px}
+.vp{position:relative;overflow:hidden;background:#fff;border-radius:6px}
+.vp iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;pointer-events:none}
+.phone.mini{position:absolute;bottom:0;width:200px;padding:8px;border-radius:34px;display:block;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.phone.mini .screen{border-radius:27px}
+.phone.mini.p1{left:0}
+.phone.mini.p2{right:0}
+.phone.mini:hover{transform:translateY(-14px)}
+.devices .label{position:absolute;z-index:2;background:#fff;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;font:700 13px var(--sans);padding:3px 12px;top:-14px;left:50%;transform:translateX(-50%);white-space:nowrap}
+
+/* numbers */
+.numbers{background:var(--ink);color:#fff;padding:64px 0}
+.numbers .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.numbers b{display:block;font:700 clamp(44px,5.4vw,70px)/1 var(--disp);letter-spacing:-.03em;color:var(--lime)}
+.numbers span{font:600 15px var(--sans);color:#a8abb2}
+
+/* closing */
+.final{text-align:center;padding:120px 0 170px;overflow:hidden}
+.final .h2{font-size:clamp(34px,5vw,68px)}
+.final .h2 .hl{background:var(--lime);border:1.5px solid var(--ink);border-radius:999px;padding:0 .25em;display:inline-block;transform:rotate(-2deg)}
+.final p{color:var(--mut);margin:0 auto 30px;max-width:46ch;font-size:18px}
+.final .cta{justify-content:center}
+.final .road{background:var(--ink)}
+footer{background:var(--ink);color:#a8abb2;padding:30px 0 96px;font-size:14px;border-top:1px solid #26364f}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+footer .logo{color:#fff;font-size:22px}
+footer button{text-decoration:underline;color:#fff}
+
+@media (max-width:980px){
+  section{padding:72px 0}
+  .hero{padding:24px 0 60px}
+  .hero-grid,.fares-grid,.split{grid-template-columns:minmax(0,1fr)}
+  .hero-grid{gap:36px}
+  .scene{height:470px}
+  .split{gap:44px}
+  .mapcard{min-height:360px}
+  .floaty{display:none}
+  .devices{padding:0 0 30px}
+  .phone.mini{position:relative;display:inline-block;width:calc(50% - 10px);margin-top:28px;vertical-align:top}
+  .phone.mini.p2{margin-left:16px}
+  .base{margin:0 -14px}
+  .numbers .wrap{grid-template-columns:1fr 1fr}
+  .idcard{margin:0 14px 0 0}
+  .drivers .split>div:first-child{order:2}
+  footer{padding-bottom:30px}
+}
+@media (max-width:480px){
+  .wrap{padding:0 16px}
+  .two,.four{grid-template-columns:1fr}
+  .demo-phone{width:300px;height:620px}
+  .showphone:before{width:320px;height:320px}
+  .pill{width:100%}
+  .ridecard{left:14px;right:14px}
+  .earn .big{font-size:50px}
+}
+@media (prefers-reduced-motion:reduce){.js [data-reveal]{opacity:1;transform:none}.squig path{stroke-dashoffset:0}.idcard li .chip{opacity:1;transform:none}.stamp{transform:rotate(-7deg)}}
+</style>
+</head>
+<body>
+<header class="bar site" id="bar">
+  <a class="logo" href="index.html" aria-label="Waymark home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#101c2e"/><path d="M7 23V11h9v10h9V9" fill="none" stroke="#cfe0f5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>waymark</span></a>
+  <div class="links"><a href="#fares">Fares</a><a href="#riders">Ride</a><a href="#drivers">Drive</a><a href="#safety">Safety</a><a href="#apps">Live demo</a></div>
+  <nav aria-label="Open the app"><a href="rider.html" data-i="arrow">Open the app</a></nav>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1><span class="ln"><span>The price,</span></span><span class="ln"><span><span class="mark">before<svg class="squig" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 13 C 50 3, 95 19, 150 10 S 245 4, 297 12"/></svg></span></span></span><span class="ln"><span>the ride.</span></span></h1>
+      <p class="lede fade d1">Waymark shows the whole fare, line by line, before you book. A checked driver picks you up and you watch the car arrive on the map.</p>
+      <div class="fade d2">
+        <div class="try">Try it as</div>
+        <div class="pills">
+          <a class="pill dark" href="rider.html" data-i="user">Rider <small>book a trip</small></a>
+          <a class="pill" href="driver.html" data-i="car">Driver <small>take trips</small></a>
+          <a class="pill" href="admin.html" data-i="grid">Operations <small>run the service</small></a>
+        </div>
+      </div>
+    </div>
+    <div class="scene fade d2" aria-label="Illustration of a car on a city street at night">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="stars" id="stars" aria-hidden="true"></div>
+      <svg class="sky" id="sky" viewBox="0 0 1000 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+      <span class="badge">Live demo</span>
+      <div class="ridecard">
+        <div class="legs"><div><i></i>Central Station</div><div><i></i>Airport Terminal</div></div>
+        <div class="price" id="cardFare">$0.00</div>
+        <div class="meta" id="cardMeta"></div>
+        <div class="who"><i class="dot"></i><span id="cardWho"></span></div>
+      </div>
+      <div class="road" aria-hidden="true">
+        <svg class="carside c1" viewBox="0 0 230 84" data-car="lime"></svg>
+        <svg class="carside c2" viewBox="0 0 230 84" data-car="white"></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ticker" aria-hidden="true"><div class="track" id="ticker"></div></div>
+
+<section id="fares">
+  <div class="wrap">
+    <div class="eyebrow" data-reveal>Fares</div>
+    <h2 class="h2" data-reveal style="--d:.05s">Priced before you book.</h2>
+    <p class="lead" data-reveal style="--d:.1s">No meter and no guessing. Pick two places and the fare is fixed, with any busy-time pricing shown. The apps use the same rate card.</p>
+    <div class="fares-grid">
+      <form class="quote" id="quote" aria-label="Fare estimate" data-reveal style="--d:.15s">
+        <div class="two">
+          <label class="f">Pickup<select class="ctl" id="from"></select></label>
+          <label class="f">Destination<select class="ctl" id="to"></select></label>
+        </div>
+        <div class="fixed"><span class="eyebrow" id="fixedTier">Standard · fixed fare</span><b id="bigFare">$0.00</b><span id="fareMeta"></span></div>
+        <div class="tiers" id="tiers"></div>
+        <details class="box"><summary><b>How the fare adds up</b></summary><table class="lines" id="lines" style="margin-top:8px"></table></details>
+        <button class="btn wide" type="submit" data-i="arrow">Request this ride in the app</button>
+      </form>
+      <div class="mapcard" data-reveal style="--d:.22s"><span class="tag-live">Your route</span><svg class="map" id="map" role="img" aria-label="Street map showing the chosen route"></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="riders" id="riders">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow" data-reveal>Riders</div>
+      <h2 class="h2" data-reveal style="--d:.05s">Watch the car come to you.</h2>
+      <div class="feats">
+        <div class="feat" data-reveal style="--d:.1s"><span class="ic" data-i="pin"></span><div><h3>Pick, price, go</h3><p>Choose Standard, Comfort or XL. Each shows its full price and how far away the nearest car is.</p></div></div>
+        <div class="feat" data-reveal style="--d:.16s"><span class="ic" data-i="car"></span><div><h3>Live tracking with the plate</h3><p>The map shows the car moving, the arrival time counting down, and the driver's name and plate.</p></div></div>
+        <div class="feat" data-reveal style="--d:.22s"><span class="ic" data-i="card"></span><div><h3>Card, wallet or cash</h3><p>A receipt with every fare line lands in the app. A declined card can be paid another way.</p></div></div>
+      </div>
+      <div class="cta" data-reveal style="--d:.28s"><a class="btn" href="rider.html" data-i="arrow">Open the rider app</a></div>
+    </div>
+    <div class="showphone" data-reveal style="--d:.1s" aria-label="Animated preview of the rider app">
+      <div class="floaty f1"><small>Fare locked</small><b id="heroFare">$0.00</b><small>before you book</small></div>
+      <div class="floaty f2"><small>Your driver</small><b>Sam · 4.9</b><small>Grey hybrid · WM-4821</small></div>
+      <div class="phone demo-phone">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="ph-top"><span>9:41</span><i></i></div>
+          <svg class="map" id="heroMap" aria-hidden="true"></svg>
+          <div class="sheet" id="heroSheet"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="drivers" id="drivers">
+  <div class="wrap split">
+    <div data-reveal>
+      <div class="earn" id="earn">
+        <div><span class="small" style="color:#a8abb2">This week, after commission</span><div class="big">$412.80</div></div>
+        <div class="bars" id="earnBars"></div>
+        <div class="req"><div class="row between"><b>New trip request</b><b>15s</b></div><div class="cd"><i></i></div><div class="row between"><span>Old Town Square → City Hospital</span><b style="font:700 22px var(--disp)">$10.50</b></div><div class="acc">Accept</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="eyebrow" data-reveal>Drivers</div>
+      <h2 class="h2" data-reveal style="--d:.05s">Keep 82% of every fare.</h2>
+      <div class="feats">
+        <div class="feat" data-reveal style="--d:.1s"><span class="ic" data-i="bell"></span><div><h3>Requests you can't miss</h3><p>A 15-second countdown and a sound you can hear in traffic. Passing never costs you your rating.</p></div></div>
+        <div class="feat" data-reveal style="--d:.16s"><span class="ic" data-i="chart"></span><div><h3>Earnings at a glance</h3><p>Today, this week and per trip, with the commission shown, not hidden. Paid out by operations.</p></div></div>
+        <div class="feat" data-reveal style="--d:.22s"><span class="ic" data-i="doc"></span><div><h3>Apply in minutes</h3><p>Send your vehicle and documents once. Operations checks them and approves you to drive.</p></div></div>
+      </div>
+      <div class="cta" data-reveal style="--d:.28s"><a class="btn or" href="driver.html" data-i="arrow">Open the driver app</a><a class="btn line" href="driver.html">Apply to drive</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="safety">
+  <div class="wrap split">
+    <div data-reveal>
+      <div class="idcard">
+        <span class="stamp">Approved</span>
+        <div class="top"><div class="ph">SC</div><div><b style="font:700 26px var(--disp);letter-spacing:-.03em">Sam Carter</b><br><span class="small mut">Grey hybrid sedan</span><br><span class="plate" style="margin-top:6px">WM-4821</span></div></div>
+        <ul>
+          <li>Driving licence<span class="chip green">Verified</span></li>
+          <li>Vehicle insurance<span class="chip green">Verified</span></li>
+          <li>Background check<span class="chip green">Verified</span></li>
+          <li>Vehicle inspection<span class="chip green">Verified</span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="eyebrow" data-reveal>Safety</div>
+      <h2 class="h2" data-reveal style="--d:.05s">Every driver checked. Every trip shareable.</h2>
+      <div class="four">
+        <div data-reveal style="--d:.1s"><span class="ic" data-i="doc"></span><h3>Checked by a person</h3><p>Licence, insurance, background check and inspection, before the first trip.</p></div>
+        <div data-reveal style="--d:.16s"><span class="ic" data-i="car"></span><h3>Match the plate</h3><p>The name, car and plate are shown before the car arrives.</p></div>
+        <div data-reveal style="--d:.22s"><span class="ic" data-i="share"></span><h3>Share your trip</h3><p>A link with the route and arrival time, for whoever is waiting.</p></div>
+        <div data-reveal style="--d:.28s"><span class="ic" data-i="phone"></span><h3>SOS during a ride</h3><p>Hold the button to alert the operations team.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="apps" id="apps">
+  <div class="wrap">
+    <div class="eyebrow" data-reveal>Live demo</div>
+    <h2 class="h2" data-reveal style="--d:.05s">Three apps, one service.</h2>
+    <p class="lead" data-reveal style="--d:.1s">These are the real apps running, not screenshots. Book a ride in one tab and watch it appear in the other two.</p>
+    <div class="devices" id="devices" data-reveal style="--d:.15s">
+      <a class="laptop" href="admin.html" aria-label="Open the operations console"><div class="lid"><span class="label">Operations</span><div class="vp" data-w="1280" data-h="800"><iframe src="admin.html" title="Operations console preview" tabindex="-1" aria-hidden="true" loading="lazy"></iframe></div></div><div class="base"></div></a>
+      <a class="phone mini p1" href="rider.html" aria-label="Open the rider app"><span class="label">Rider</span><div class="screen vp" data-w="390" data-h="844"><iframe src="rider.html" title="Rider app preview" tabindex="-1" aria-hidden="true" loading="lazy"></iframe></div></a>
+      <a class="phone mini p2" href="driver.html" aria-label="Open the driver app"><span class="label">Driver</span><div class="screen vp" data-w="390" data-h="844"><iframe src="driver.html" title="Driver app preview" tabindex="-1" aria-hidden="true" loading="lazy"></iframe></div></a>
+    </div>
+  </div>
+</section>
+
+<div class="numbers" id="numbersBand"><div class="wrap" id="numbers"></div></div>
+
+<section class="final">
+  <div class="wrap">
+    <h2 class="h2" data-reveal>Your next ride is <span class="hl">already priced.</span></h2>
+    <p data-reveal style="--d:.08s">Open the rider app and check it, or apply to drive and keep 82% of every fare.</p>
+    <div class="cta" data-reveal style="--d:.16s">
+      <a class="btn or" href="rider.html" data-i="user">Book a ride</a>
+      <a class="btn" href="driver.html" data-i="car">Apply to drive</a>
+    </div>
+  </div>
+  <div class="road" aria-hidden="true"><svg class="carside c1" viewBox="0 0 230 84" data-car="lime"></svg></div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#bar" style="text-decoration:none"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#cfe0f5"/><path d="M7 23V11h9v10h9V9" fill="none" stroke="#101c2e" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>waymark</span></a>
+    <span>A concept demo. The people, rides and prices are made up, and nothing is charged.</span>
+    <span><button id="reset" type="button">Reset demo data</button> · <a href="../" target="_top">Built by Andrews A</a></span>
+  </div>
+</footer>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+  var $ = function (id) { return document.getElementById(id); };
+  var calm = WM.calm;
+
+  function onScroll() { $('bar').classList.toggle('scrolled', window.scrollY > 10); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* hero scene: skyline with lit windows, stars, and cars on the road */
+  (function () {
+    var n = 11, W = 1000, H = 380, out = '';
+    function rnd() { n = (n * 16807) % 2147483647; return n / 2147483647; }
+    [['#2d3561', 0.6, 200, 330], ['#222a4e', 0.85, 130, 250], ['#151a33', 1, 70, 160]].forEach(function (L) {
+      var g = '<g>', x = -20;
+      while (x < W + 20) {
+        var w = 46 + Math.floor(rnd() * 70), h = Math.floor(L[2] + rnd() * (L[3] - L[2]));
+        g += '<rect x="' + x + '" y="' + (H - h) + '" width="' + w + '" height="' + (h + 10) + '" rx="5" fill="' + L[0] + '"/>';
+        for (var wy = H - h + 14; wy < H - 12; wy += 17) for (var wx = x + 9; wx < x + w - 11; wx += 14) {
+          var r = rnd();
+          if (r < 0.2 * L[1]) g += '<rect class="win' + (r < 0.04 ? ' tw' : '') + '" x="' + wx + '" y="' + wy + '" width="6" height="8" rx="1.5" opacity="' + (0.35 + rnd() * 0.65).toFixed(2) + '" style="animation-delay:-' + (rnd() * 4).toFixed(1) + 's"/>';
+        }
+        x += w + Math.floor(rnd() * 12);
+      }
+      out += g + '</g>';
+    });
+    $('sky').innerHTML = out;
+    var st = '';
+    for (var i = 0; i < 26; i++) st += '<i style="left:' + (rnd() * 100).toFixed(1) + '%;top:' + (rnd() * 40).toFixed(1) + '%;animation-delay:-' + (rnd() * 3).toFixed(1) + 's;opacity:' + (0.3 + rnd() * 0.7).toFixed(2) + '"></i>';
+    $('stars').innerHTML = st;
+  })();
+  document.querySelectorAll('[data-car]').forEach(function (svg) {
+    var c = svg.dataset.car === 'lime' ? ['#cfe0f5', '#9dbbe0'] : ['#eef1f5', '#a8abb2'];
+    var wheel = function (x) { return '<g transform="translate(' + x + ' 62)"><circle r="15" fill="#0a1220"/><g class="spin"><circle r="7" fill="#c9cbd0"/><path d="M-7 0H7M0-7V7" stroke="#0a1220" stroke-width="2.5"/></g></g>'; };
+    svg.innerHTML = '<path class="beam" d="M214 40 L300 30 L300 62 L214 48Z" fill="rgba(255,236,170,.22)"/>' +
+      '<path d="M8 56 Q8 40 22 37 L58 32 L80 16 Q86 12 96 12 L144 12 Q152 12 158 16 L182 32 L204 36 Q216 39 216 54 L216 58 L8 58Z" fill="' + c[0] + '"/>' +
+      '<path d="M94 18 L117 18 L117 32 L72 32Z M123 18 L146 18 L166 32 L123 32Z" fill="#101c2e" opacity=".88"/>' +
+      '<path d="M8 52 H216 V60 Q216 62 213 62 H11 Q8 62 8 60Z" fill="' + c[1] + '"/><rect x="204" y="40" width="11" height="7" rx="3.5" fill="#fff4d6"/><rect x="9" y="40" width="8" height="7" rx="3.5" fill="#e23b2c"/>' +
+      '<path d="M104 37 H116 M126 37 H138" stroke="#101c2e" stroke-width="2.5" stroke-linecap="round"/>' + wheel(58) + wheel(170);
+  });
+
+  var words = ['Fare shown before you book', 'Live car tracking', 'Card, wallet or cash', 'Every driver checked', '82% to the driver', 'Share your trip', 'Receipts in the app', 'Busy-time pricing, shown'];
+  var once = words.map(function (w) { return '<span>' + w + '</span>'; }).join('');
+  $('ticker').innerHTML = once + once;
+
+  /* a ride that loops from request to arrival: drives the hero card and the phone */
+  var FROM = 'stadium', TO = 'mall', CYCLE = 41000, t0 = Date.now();
+  var heroQuote = WM.quote(FROM, TO, 'standard', 1);
+  var cardQuote = WM.quote('station', 'airport', 'standard', 1);
+  $('cardMeta').textContent = 'Standard · ' + cardQuote.km.toFixed(1) + ' km · ' + cardQuote.min + ' min · fixed fare';
+  var STAGES = [[0, 3000, 'requested'], [3000, 15000, 'accepted'], [15000, 18000, 'arrived'], [18000, 36000, 'riding'], [36000, CYCLE, 'completed']];
+  var shown = '', who = '';
+  function sheet(st) {
+    var head = '<span class="eyebrow">' + WM.place(FROM).name + ' → ' + WM.place(TO).name + '</span>';
+    var driver = '<div class="person"><div class="avatar">SC</div><div class="grow"><b>Sam Carter</b><br><span class="small mut">Grey hybrid · 4.9</span></div><span class="plate">WM-4821</span></div>';
+    if (st === 'requested') return head + '<h4>Finding your driver</h4><div class="searching"></div><span class="small mut">Standard · ' + WM.money(heroQuote.total) + ' · card</span>';
+    if (st === 'accepted') return head + '<h4>Sam is on the way</h4>' + driver + '<div class="progress"><i data-p></i></div><span class="small mut" data-eta></span>';
+    if (st === 'arrived') return head + '<h4>Your car is here</h4>' + driver + '<div class="alert green" style="font-size:13px">Check the plate before you get in.</div>';
+    if (st === 'riding') return head + '<h4>On the trip</h4>' + driver + '<div class="progress"><i data-p></i></div><span class="small mut" data-eta></span>';
+    return head + '<h4>You have arrived</h4><div class="row between"><span>Paid by card</span><b style="font:700 28px var(--disp)">' + WM.money(heroQuote.total) + '</b></div><div class="stars">' + [1, 2, 3, 4, 5].map(function () { return WM.icon('star'); }).join('') + '</div>';
+  }
+  function loop() {
+    var e = (Date.now() - t0) % CYCLE, stage = STAGES.filter(function (s) { return e >= s[0] && e < s[1]; })[0];
+    var st = stage[2], f = (e - stage[0]) / (stage[1] - stage[0]);
+    var r = { id: 'hero', from: FROM, to: TO, status: st, t: {} };
+    r.t[st] = Date.now() - (e - stage[0]);
+    WM.drawMap($('heroMap'), { from: FROM, to: TO, rides: st === 'completed' || st === 'requested' ? [] : [r], focus: true, searching: st === 'requested' });
+    if (shown !== st) { shown = st; $('heroSheet').innerHTML = '<div class="in">' + sheet(st) + '</div>'; }
+    var p = $('heroSheet').querySelector('[data-p]');
+    if (p) {
+      p.style.width = (f * 100) + '%';
+      var mins = Math.max(1, Math.ceil((1 - f) * (st === 'accepted' ? 3 : heroQuote.min)));
+      $('heroSheet').querySelector('[data-eta]').textContent = st === 'accepted' ? 'Arriving in about ' + mins + ' min' : 'About ' + mins + ' min to ' + WM.place(TO).name;
+    }
+    var w = { requested: 'Finding your driver', accepted: 'Sam is ' + Math.max(1, Math.ceil((1 - f) * 3)) + ' min away', arrived: 'Sam is outside · WM-4821', riding: 'On the trip with Sam', completed: 'Arrived · paid by card' }[st];
+    if (w !== who) { who = w; $('cardWho').outerHTML = '<span id="cardWho">' + w + '</span>'; }
+  }
+  loop();
+  setInterval(loop, 250);
+  function countTo(el, to, delay) {
+    if (calm) { el.textContent = WM.money(to); return; }
+    setTimeout(function () {
+      var start = null;
+      requestAnimationFrame(function step(t) {
+        if (!start) start = t;
+        var k = Math.min(1, (t - start) / 1400);
+        el.textContent = WM.money(to * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) requestAnimationFrame(step);
+      });
+    }, delay);
+  }
+  countTo($('cardFare'), cardQuote.total, 1100);
+  countTo($('heroFare'), heroQuote.total, 600);
+
+  /* earnings bars */
+  $('earnBars').innerHTML = [['Tue', 38], ['Wed', 55], ['Thu', 42], ['Fri', 74], ['Sat', 96], ['Sun', 61], ['Mon', 82]].map(function (d) {
+    return '<div><i data-h="' + d[1] + '"></i>' + d[0] + '</div>';
+  }).join('');
+
+  /* fare calculator */
+  var tier = 'standard';
+  var options = WM.PLACES.map(function (p) { return '<option value="' + p.id + '">' + p.name + '</option>'; }).join('');
+  $('from').innerHTML = options;
+  $('to').innerHTML = options;
+  $('from').value = 'station';
+  $('to').value = 'airport';
+  var last = '';
+  function render(s) {
+    var from = $('from').value, to = $('to').value, same = from === to;
+    WM.drawMap($('map'), same ? { idle: true } : { from: from, to: to, idle: true, focus: true });
+    var sig = [from, to, tier, s.surge].join('|');
+    if (sig === last) return;
+    last = sig;
+    $('tiers').innerHTML = Object.keys(WM.TIERS).map(function (k) {
+      var t = WM.TIERS[k];
+      return '<button type="button" class="tier' + (k === tier ? ' on' : '') + '" data-tier="' + k + '" aria-pressed="' + (k === tier) + '">' +
+        WM.icon(k === 'xl' ? 'users' : 'car') + '<span><b>' + t.name + '</b><small>' + t.note + ' · ' + t.wait + ' min</small></span>' +
+        '<span class="price">' + (same ? '–' : WM.money(WM.quote(from, to, k, s.surge).total)) + '</span></button>';
+    }).join('');
+    var q = same ? null : WM.quote(from, to, tier, s.surge);
+    $('fixedTier').textContent = WM.TIERS[tier].name + ' · fixed fare';
+    $('bigFare').textContent = q ? WM.money(q.total) : '–';
+    $('fareMeta').textContent = q ? q.km.toFixed(1) + ' km · about ' + q.min + ' min' + (q.surge > 1 ? ' · busy-time ×' + q.surge.toFixed(1) + ' included' : '') : 'Pick two different places.';
+    $('lines').innerHTML = q ? q.lines.map(function (l) { return '<tr><td>' + l[0] + '</td><td>' + WM.money(l[1]) + '</td></tr>'; }).join('') +
+      '<tr class="total"><td>You pay</td><td>' + WM.money(q.total) + '</td></tr>' : '';
+    $('quote').querySelector('[type=submit]').disabled = same;
+  }
+  var run;
+  $('tiers').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tier]');
+    if (b) { tier = b.dataset.tier; run(); }
+  });
+  $('quote').addEventListener('change', function () { run(); });
+  $('quote').addEventListener('submit', function (e) {
+    e.preventDefault();
+    location.href = 'rider.html#' + [$('from').value, $('to').value, tier].join(',');
+  });
+
+  /* numbers */
+  function numbers() {
+    var s = WM.load();
+    var done = s.rides.filter(function (r) { return r.status === 'completed'; });
+    var rated = done.filter(function (r) { return r.rating; });
+    var avg = rated.reduce(function (a, r) { return a + r.rating; }, 0) / (rated.length || 1);
+    $('numbers').innerHTML = [
+      [s.drivers.filter(function (d) { return d.status === 'active'; }).length, 0, '', 'approved drivers'],
+      [done.length, 0, '', 'trips this week'],
+      [avg, 1, '', 'average rating'],
+      [Math.round((1 - WM.RATE.commission) * 100), 0, '%', 'of each fare to the driver']
+    ].map(function (n) { return '<div><b data-to="' + n[0] + '" data-dp="' + n[1] + '" data-suf="' + n[2] + '">' + n[0].toFixed(n[1]) + n[2] + '</b><span>' + n[3] + '</span></div>'; }).join('');
+  }
+  function countUp() {
+    if (calm) return;
+    var els = $('numbers').querySelectorAll('[data-to]'), start = null;
+    requestAnimationFrame(function step(t) {
+      if (!start) start = t;
+      var k = Math.min(1, (t - start) / 1500), e = 1 - Math.pow(1 - k, 3);
+      els.forEach(function (el) { el.textContent = (Number(el.dataset.to) * e).toFixed(Number(el.dataset.dp)) + el.dataset.suf; });
+      if (k < 1) requestAnimationFrame(step);
+    });
+  }
+  numbers();
+
+  /* reveal on scroll */
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+      if (e.target.id === 'numbersBand') countUp();
+      if (e.target.querySelector && e.target.querySelector('#earn')) {
+        $('earnBars').querySelectorAll('i').forEach(function (i, k) { setTimeout(function () { i.style.height = i.dataset.h + '%'; }, calm ? 0 : 200 + k * 80); });
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('[data-reveal]').forEach(function (el) { io.observe(el); });
+  io.observe($('numbersBand'));
+
+  /* scale the live app previews to their device frames */
+  function fit() {
+    document.querySelectorAll('.vp').forEach(function (vp) {
+      var w = Number(vp.dataset.w), h = Number(vp.dataset.h), f = vp.querySelector('iframe');
+      vp.style.height = (vp.clientWidth * h / w) + 'px';
+      f.style.width = w + 'px'; f.style.height = h + 'px';
+      f.style.transform = 'scale(' + (vp.clientWidth / w) + ')';
+    });
+  }
+  fit();
+  if (window.ResizeObserver) new ResizeObserver(fit).observe($('devices'));
+  else window.addEventListener('resize', fit);
+
+  $('reset').addEventListener('click', function () {
+    WM.reset(); last = ''; run(); numbers();
+    document.querySelectorAll('.vp iframe').forEach(function (f) { f.contentWindow.location.reload(); });
+    WM.toast('Demo data reset');
+  });
+  WM.paintIcons();
+  WM.demobar('site');
+  run = WM.live(render, 400);
+})();
+</script>
+</body>
+</html>

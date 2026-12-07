@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ride · Waymark</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23101c2e'/%3E%3Cpath d='M7 23V11h9v10h9V9' fill='none' stroke='%23cfe0f5' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="index.html" aria-label="Waymark home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#101c2e"/><path d="M7 23V11h9v10h9V9" fill="none" stroke="#cfe0f5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>waymark</span></a>
+  <nav aria-label="Demo apps">
+    <a href="rider.html" class="on" data-i="user">Ride</a>
+    <a href="driver.html" data-i="car">Drive</a>
+    <a href="admin.html" data-i="grid">Operations</a>
+  </nav>
+</header>
+
+<main class="page">
+<div class="shell">
+  <div class="panel">
+    <div class="tabs" role="tablist">
+      <button type="button" data-tab="book" class="on" data-i="pin">Book</button>
+      <button type="button" data-tab="trips" data-i="clock">My trips</button>
+      <button type="button" data-tab="safety" data-i="shield">Safety</button>
+    </div>
+    <div class="body" id="body"></div>
+  </div>
+  <div class="stage"><svg class="map" id="map" role="img" aria-label="Street map of your ride"></svg></div>
+</div>
+<aside class="note" id="note" aria-live="polite"></aside>
+</main>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  var RIDER = 'Alex Morgan';
+  var $ = function (id) { return document.getElementById(id); };
+  var ui = { tab: 'book', from: 'station', to: 'airport', tier: 'standard', pay: 'card', decline: false, current: null, receipt: null, stars: 0, tip: 0, contact: '' };
+  var last = '';
+
+  var pre = location.hash.slice(1).split(',');
+  if (pre.length === 3 && WM.place(pre[0]) && WM.place(pre[1]) && WM.TIERS[pre[2]]) {
+    ui.from = pre[0]; ui.to = pre[1]; ui.tier = pre[2];
+    history.replaceState(null, '', location.pathname);
+  }
+
+  /* pick up a ride that was already running before a reload */
+  var open = WM.load().rides.filter(function (r) { return r.rider === RIDER && WM.isLive(r); }).pop();
+  if (open) ui.current = open.id;
+
+  function options(sel) {
+    return WM.PLACES.map(function (p) { return '<option value="' + p.id + '"' + (p.id === sel ? ' selected' : '') + '>' + p.name + '</option>'; }).join('');
+  }
+  function table(r) {
+    return '<table class="lines">' + r.lines.map(function (l) { return '<tr><td>' + l[0] + '</td><td>' + WM.money(l[1]) + '</td></tr>'; }).join('') +
+      (r.tip ? '<tr><td>Tip</td><td>' + WM.money(r.tip) + '</td></tr>' : '') +
+      '<tr class="total"><td>' + (r.refunded ? 'Refunded' : 'Total') + '</td><td>' + WM.money(r.fare + (r.tip || 0)) + '</td></tr></table>';
+  }
+  var PAY = { card: 'Card', wallet: 'Wallet', cash: 'Cash' };
+
+  function viewBook(s) {
+    var same = ui.from === ui.to;
+    var h = '<h1>Where to?</h1>' +
+      '<label class="f">Pickup<select class="ctl" data-field="from">' + options(ui.from) + '</select></label>' +
+      '<label class="f">Destination<select class="ctl" data-field="to">' + options(ui.to) + '</select></label>';
+    if (same) return h + '<div class="alert" data-i="pin">Choose a destination that is different from your pickup.</div>';
+    if (s.surge > 1) h += '<div class="alert" data-i="bolt">Busy right now: fares are ×' + s.surge.toFixed(1) + '. This is already in the prices below.</div>';
+    h += '<div class="tiers">' + Object.keys(WM.TIERS).map(function (k) {
+      var t = WM.TIERS[k];
+      return '<button type="button" class="tier' + (k === ui.tier ? ' on' : '') + '" data-tier="' + k + '" aria-pressed="' + (k === ui.tier) + '">' + WM.icon(k === 'xl' ? 'users' : 'car') +
+        '<span><b>' + t.name + '</b><small>' + t.note + ' · ' + t.wait + ' min away</small></span><span class="price">' + WM.money(WM.quote(ui.from, ui.to, k, s.surge).total) + '</span></button>';
+    }).join('') + '</div>';
+    h += '<div class="seg" aria-label="Payment method">' + Object.keys(PAY).map(function (k) {
+      return '<button type="button" data-pay="' + k + '" class="' + (k === ui.pay ? 'on' : '') + '">' + WM.icon(k) + PAY[k] + '</button>';
+    }).join('') + '</div>';
+    if (ui.pay === 'card') h += '<label class="small mut row"><input type="checkbox" data-field="decline"' + (ui.decline ? ' checked' : '') + '> Demo: make the card payment fail</label>';
+    var q = WM.quote(ui.from, ui.to, ui.tier, s.surge);
+    h += '<details class="box"><summary><b>Fare details</b> · ' + q.km.toFixed(1) + ' km, about ' + q.min + ' min</summary>' + table({ lines: q.lines, fare: q.total }) + '</details>';
+    h += '<div class="dock"><button type="button" class="btn or wide" data-act="request">Request ' + WM.TIERS[ui.tier].name + ' · ' + WM.money(q.total) + '</button></div>';
+    return h;
+  }
+
+  function viewRide(s, r) {
+    var d = r.driverId && WM.driver(s, r.driverId);
+    if (r.status === 'cancelled') {
+      return '<h1>' + (r.noDriver ? 'No driver nearby' : 'Ride cancelled') + '</h1>' +
+        '<div class="alert red" data-i="x">' + (r.noDriver ? 'Every ' + WM.TIERS[r.tier].name + ' driver is busy. Try again shortly or pick another car type.' : 'You have not been charged.') + '</div>' +
+        '<button type="button" class="btn wide" data-act="new">Back to booking</button>';
+    }
+    if (r.status === 'completed') return viewDone(s, r, d);
+
+    var idx = ['requested', 'accepted', 'arrived', 'riding'].indexOf(r.status);
+    var title = ['Finding your driver', 'Driver on the way', 'Your car is here', 'On the trip'][idx];
+    var h = '<div class="steps">' + ['Requested', 'Matched', 'Pickup', 'Riding'].map(function (n, i) { return '<span class="' + (i <= idx ? 'done' : '') + '">' + n + '</span>'; }).join('') + '</div>' +
+      '<h1>' + title + '</h1>';
+    if (!d) {
+      h += '<div class="searching"></div><p class="mut">Sending your trip to nearby drivers.</p>';
+    } else {
+      h += '<div class="box person"><div class="avatar">' + initials(d.name) + '</div><div class="grow"><b>' + WM.esc(d.name) + '</b><br><span class="small mut">' + WM.esc(d.car) +
+        ' · ' + (d.rating ? d.rating.toFixed(1) + ' rating' : 'new') + '</span></div><span class="plate">' + WM.esc(d.plate) + '</span></div>';
+      if (r.status !== 'arrived') h += '<div><div class="progress"><i id="bar"></i></div><p class="small mut" id="eta"></p></div>';
+      else h += '<div class="alert green" data-i="check">Check the plate before you get in.</div>';
+    }
+    h += '<div class="box"><b>' + WM.place(r.from).name + '</b> to <b>' + WM.place(r.to).name + '</b><br><span class="small mut">' + WM.TIERS[r.tier].name + ' · ' + PAY[r.pay] + ' · ' + WM.money(r.fare) + ' · ' + r.id + '</span></div>';
+    h += '<div class="row">' + (d ? '<button type="button" class="btn line grow" data-act="share" data-i="share">Share trip</button>' : '') +
+      (r.status === 'riding' ? '<button type="button" class="btn danger grow" data-sos data-i="phone">Hold for SOS</button>' :
+        '<button type="button" class="btn danger grow" data-act="cancel">Cancel ride</button>') + '</div>';
+    return h;
+  }
+
+  function viewDone(s, r, d) {
+    var h = '<h1>You have arrived</h1>';
+    if (r.payFailed && !r.paid) {
+      return h + '<div class="alert red" data-i="card">The card payment of ' + WM.money(r.fare) + ' was declined. Choose another way to pay.</div>' +
+        '<button type="button" class="btn wide" data-repay="wallet" data-i="wallet">Pay with wallet</button>' +
+        '<button type="button" class="btn line wide" data-repay="cash" data-i="cash">Pay the driver in cash</button>';
+    }
+    h += '<div class="box">' + table(r) + '<p class="small mut">' + (r.pay === 'cash' ? 'Paid in cash' : 'Paid by ' + PAY[r.pay].toLowerCase()) + ' · ' + r.id + '</p></div>';
+    h += '<div><b>How was your trip with ' + WM.esc(d.name.split(' ')[0]) + '?</b><div class="stars" style="margin-top:6px">' + [1, 2, 3, 4, 5].map(function (n) {
+      return '<button type="button" data-star="' + n + '" class="' + (n <= ui.stars ? 'on' : '') + '" aria-label="' + n + ' stars">' + WM.icon('star') + '</button>';
+    }).join('') + '</div></div>';
+    h += '<div><b>Add a tip</b><div class="seg" style="margin-top:6px">' + [0, 1, 2, 5].map(function (n) {
+      return '<button type="button" data-tip="' + n + '" class="' + (n === ui.tip ? 'on' : '') + '">' + (n ? '$' + n : 'None') + '</button>';
+    }).join('') + '</div></div>';
+    h += '<button type="button" class="btn or wide" data-act="rate">Done</button>';
+    return h;
+  }
+
+  function viewTrips(s) {
+    if (ui.receipt) {
+      var r = WM.ride(s, ui.receipt), d = r.driverId && WM.driver(s, r.driverId);
+      return '<div><button type="button" class="btn line sm" data-act="list" data-i="back">All trips</button></div><h1>' + r.id + '</h1>' +
+        '<div class="box"><b>' + WM.place(r.from).name + '</b> to <b>' + WM.place(r.to).name + '</b><br><span class="small mut">' + WM.day(r.t.requested) + ', ' + WM.clock(r.t.requested) +
+        (d ? ' · ' + WM.esc(d.name) + ' · ' + WM.esc(d.plate) : '') + '</span></div>' +
+        (r.status === 'cancelled' ? '<div class="alert">This ride was cancelled and not charged.</div>' : '<div class="box">' + table(r) + '</div>') +
+        '<button type="button" class="btn line wide" data-act="again" data-i="reset">Book this route again</button>';
+    }
+    var mine = s.rides.filter(function (r) { return r.rider === RIDER && !WM.isLive(r); }).reverse();
+    return '<h1>My trips</h1><div>' + (mine.length ? mine.map(function (r) {
+      return '<button type="button" class="item" data-receipt="' + r.id + '"><b>' + WM.place(r.from).name + ' → ' + WM.place(r.to).name + '</b>' +
+        '<span class="amt">' + (r.status === 'cancelled' ? '–' : WM.money(r.fare + (r.tip || 0))) + '</span>' +
+        '<span class="small mut">' + WM.day(r.t.requested) + ' · ' + WM.TIERS[r.tier].name + '</span>' +
+        '<span>' + (r.status === 'cancelled' ? '<span class="chip">Cancelled</span>' : r.refunded ? '<span class="chip amber">Refunded</span>' : '') + '</span></button>';
+    }).join('') : '<p class="mut">No trips yet. Your first ride will show up here.</p>') + '</div>';
+  }
+
+  function viewSafety() {
+    return '<h1>Safety</h1>' +
+      '<div class="box"><label class="f">Trusted contact<input class="ctl" data-field="contact" placeholder="Name of someone you trust" value="' + WM.esc(ui.contact) + '"></label>' +
+      '<p class="small mut" style="margin-top:8px">Used when you share a trip. Kept only on this page.</p></div>' +
+      '<div class="alert green" data-i="shield">Every driver is checked for licence, insurance, background and vehicle condition before their first trip.</div>' +
+      '<div class="alert" data-i="phone">During a ride, hold the SOS button for two seconds to alert the operations team. In a real emergency, call your local emergency number.</div>';
+  }
+
+  var NOTES = {
+    book: ['Rider app', 'Priced before you tap', 'The fare comes from the same rate card as the website: base, distance, time and any busy-time multiplier, each shown.', ['Switch car type', 'Open fare details', 'Try a failed card']],
+    requested: ['Matching', 'Looking for a driver', 'The request goes to nearby drivers. Open the driver app in another tab and go online to take it yourself, or a simulated driver accepts in a few seconds.', ['Open the driver app', 'Cancel the ride']],
+    accepted: ['On the way', 'Watch the car come to you', 'The car follows the dotted route to your pickup. The name, car and plate are shown so you can check them.', ['Share the trip', 'Watch it in the console']],
+    arrived: ['Pickup', 'Check the plate', 'The driver is waiting at the pickup point. The trip starts when they press start.', []],
+    riding: ['On the trip', 'Live to the door', 'The map follows the car to your destination. Hold the SOS button for two seconds to alert operations.', ['Hold for SOS', 'Share the trip']],
+    completed: ['Arrived', 'Pay, rate and tip', 'The receipt lists every part of the fare. A declined card can be paid again by wallet or cash.', ['Rate the driver', 'Add a tip']],
+    cancelled: ['Cancelled', 'No charge', 'Cancelled rides are free. If no driver was free, try another car type.', []],
+    trips: ['History', 'Every trip, with its receipt', 'Open a trip to see the fare lines, the driver and the plate, or book the same route again.', ['Open a receipt', 'Book again']],
+    safety: ['Safety', 'Help is one hold away', 'Set a trusted contact for shared trips. Every driver is checked before their first ride.', []]
+  };
+
+  function initials(n) { return WM.esc(n.split(' ').map(function (p) { return p[0]; }).join('').slice(0, 2)); }
+
+  function render(s) {
+    var r = ui.current && WM.ride(s, ui.current);
+    if (ui.current && !r) ui.current = null;
+    var sig = JSON.stringify([ui, s.surge, r && [r.status, r.driverId, r.paid, r.refunded], s.rides.length]);
+    if (sig !== last) {
+      last = sig;
+      var el = $('body'), focus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.field;
+      if (focus !== 'contact') {
+        var wasOpen = el.querySelector('details[open]');
+        WM.swap(el, ui.tab === 'safety' ? viewSafety() : ui.tab === 'trips' ? viewTrips(s) : r ? viewRide(s, r) : viewBook(s), ui.tab + (ui.receipt || '') + (r ? r.status : ''));
+        if (wasOpen && el.querySelector('details')) el.querySelector('details').open = true;
+        if (focus && el.querySelector('[data-field="' + focus + '"]')) el.querySelector('[data-field="' + focus + '"]').focus();
+        WM.paintIcons(el);
+      }
+    }
+    if (r && (r.status === 'accepted' || r.status === 'riding') && $('bar')) {
+      var total = r.status === 'accepted' ? WM.SIM.approach : WM.SIM.trip;
+      var f = Math.min(1, (Date.now() - r.t[r.status]) / total);
+      var mins = Math.max(1, Math.ceil((1 - f) * (r.status === 'accepted' ? WM.TIERS[r.tier].wait : r.min)));
+      $('bar').style.width = (f * 100) + '%';
+      $('eta').textContent = r.status === 'accepted' ? 'Arriving in about ' + mins + ' min' : 'About ' + mins + ' min to ' + WM.place(r.to).name;
+    }
+    var nk = ui.tab === 'book' ? (r ? r.status : 'book') : ui.tab;
+    WM.sidenote(nk, NOTES[nk]);
+    var shown = ui.tab === 'trips' && ui.receipt ? WM.ride(s, ui.receipt) : null;
+    if (shown) WM.drawMap($('map'), { from: shown.from, to: shown.to, focus: true });
+    else if (r && WM.isLive(r)) WM.drawMap($('map'), { from: r.from, to: r.to, rides: [r], focus: true, searching: r.status === 'requested' });
+    else if (r) WM.drawMap($('map'), { from: r.from, to: r.to, focus: true });
+    else WM.drawMap($('map'), ui.from === ui.to ? { idle: true } : { from: ui.from, to: ui.to, idle: true, focus: true });
+  }
+
+  var run;
+  document.querySelector('.tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]');
+    if (!b) return;
+    ui.tab = b.dataset.tab; ui.receipt = null; last = '';
+    document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    run();
+  });
+
+  $('body').addEventListener('input', function (e) {
+    var f = e.target.dataset.field;
+    if (!f) return;
+    ui[f] = f === 'decline' ? e.target.checked : e.target.value;
+    if (f !== 'contact') run();
+  });
+
+  $('body').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var d = b.dataset;
+    if (d.tier) ui.tier = d.tier;
+    else if (d.pay) ui.pay = d.pay;
+    else if (d.star) ui.stars = Number(d.star);
+    else if (d.tip !== undefined) ui.tip = Number(d.tip);
+    else if (d.receipt) ui.receipt = d.receipt;
+    else if (d.repay) {
+      WM.update(function (s) { var r = WM.ride(s, ui.current); r.pay = d.repay; r.paid = true; });
+      WM.toast(d.repay === 'cash' ? 'Pay your driver in cash' : 'Paid with wallet');
+    } else if (d.act === 'request') {
+      ui.current = WM.update(function (s) {
+        var r = WM.createRide(s, { rider: RIDER, from: ui.from, to: ui.to, tier: ui.tier, pay: ui.pay });
+        r.payFailed = ui.pay === 'card' && ui.decline;
+        return r.id;
+      });
+      ui.stars = 0; ui.tip = 0;
+    } else if (d.act === 'cancel') {
+      WM.update(function (s) { var r = WM.ride(s, ui.current); if (WM.isLive(r)) WM.advance(s, r, 'cancelled'); });
+    } else if (d.act === 'new') ui.current = null;
+    else if (d.act === 'rate') {
+      WM.update(function (s) { var r = WM.ride(s, ui.current); r.rating = ui.stars; r.tip = ui.tip; });
+      ui.current = null; ui.decline = false;
+      WM.toast('Thanks. The receipt is under My trips.');
+    } else if (d.act === 'list') ui.receipt = null;
+    else if (d.act === 'again') {
+      var old = WM.ride(WM.load(), ui.receipt);
+      ui.from = old.from; ui.to = old.to; ui.tier = old.tier; ui.receipt = null; ui.tab = 'book';
+      document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x.dataset.tab === 'book'); });
+    } else if (d.act === 'share') {
+      var link = location.origin + location.pathname + '?trip=' + ui.current;
+      var done = function (ok) { WM.toast((ok ? 'Trip link copied' : 'Demo trip link: ' + link) + (ui.contact ? ' for ' + ui.contact : '')); };
+      if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { done(true); }, function () { done(false); });
+      else done(false);
+      return;
+    } else return;
+    run();
+  });
+
+  /* SOS needs a deliberate two-second hold */
+  var sos = null;
+  function startSos(e) {
+    var b = e.target.closest && e.target.closest('[data-sos]');
+    if (!b || sos) return;
+    WM.toast('Keep holding to send the alert');
+    sos = setTimeout(function () {
+      sos = null;
+      WM.update(function (s) { var r = WM.ride(s, ui.current); r.sos = true; WM.note(s, 'SOS raised on ' + r.id); });
+      WM.toast('Alert sent to operations (demo only)');
+    }, 2000);
+  }
+  function stopSos() { clearTimeout(sos); sos = null; }
+  $('body').addEventListener('pointerdown', startSos);
+  $('body').addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) startSos(e); });
+  ['pointerup', 'pointercancel', 'keyup'].forEach(function (n) { window.addEventListener(n, stopSos); });
+  $('body').addEventListener('contextmenu', function (e) { if (e.target.closest('[data-sos]')) e.preventDefault(); });
+
+  WM.paintIcons();
+  WM.demobar('rider');
+  run = WM.live(render, 300);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drive · Waymark</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23101c2e'/%3E%3Cpath d='M7 23V11h9v10h9V9' fill='none' stroke='%23cfe0f5' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+.status{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:var(--lime);color:var(--ink);border-radius:20px}
+.status b{display:block;font:700 21px var(--disp);letter-spacing:-.03em;line-height:1.1}
+.status span{font-size:13px;color:#33496a}
+.dark .shell .status .btn{border-color:var(--ink)}
+.dark .shell .status .btn.or{background:var(--ink);color:var(--lime)}
+.request{border:2px solid var(--lime)!important;border-radius:22px;padding:16px;display:grid;gap:10px}
+.request .eyebrow{color:var(--lime)}
+.legs{display:grid;gap:6px}
+.legs div{display:grid;grid-template-columns:14px 1fr;gap:10px;align-items:center}
+.legs i{width:12px;height:12px;border-radius:50%;background:var(--lime);border:2px solid var(--ink)}
+.legs div+div i{background:#fff;border-radius:3px}
+</style>
+</head>
+<body class="dark">
+<header class="bar">
+  <a class="logo" href="index.html" aria-label="Waymark home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#101c2e"/><path d="M7 23V11h9v10h9V9" fill="none" stroke="#cfe0f5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>waymark</span></a>
+  <nav aria-label="Demo apps">
+    <a href="rider.html" data-i="user">Ride</a>
+    <a href="driver.html" class="on" data-i="car">Drive</a>
+    <a href="admin.html" data-i="grid">Operations</a>
+  </nav>
+</header>
+
+<main class="page">
+<div class="shell">
+  <div class="panel">
+    <div class="tabs" role="tablist">
+      <button type="button" data-tab="road" class="on" data-i="car">Road</button>
+      <button type="button" data-tab="earnings" data-i="chart">Earnings</button>
+      <button type="button" data-tab="apply" data-i="doc">Apply</button>
+    </div>
+    <div class="body" id="body"></div>
+  </div>
+  <div class="stage"><svg class="map night" id="map" role="img" aria-label="Driver street map"></svg></div>
+</div>
+<aside class="note" id="note" aria-live="polite"></aside>
+</main>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var ui = { tab: 'road', online: false, range: 'today', applied: false };
+  try { ui.online = sessionStorage.getItem('waymark.online') === '1'; } catch (e) { }
+  var last = '', onlineSince = Date.now(), chimed = null, audio = null, demoSent = false;
+
+  function setOnline(v) {
+    ui.online = v; onlineSince = Date.now(); demoSent = false;
+    try { sessionStorage.setItem('waymark.online', v ? '1' : '0'); } catch (e) { }
+    WM.heartbeat(v);
+  }
+  function chime() {
+    if (!audio) return;
+    [0, 0.18, 0.36].forEach(function (at, i) {
+      var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+      o.frequency.value = [660, 660, 880][i];
+      g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.16);
+    });
+  }
+
+  function mine(s) { return s.rides.filter(function (r) { return r.driverId === WM.ME && WM.isLive(r); }).pop(); }
+  function incoming(s) {
+    return s.rides.filter(function (r) { return r.status === 'requested' && !r.declinedByYou && Date.now() - r.t.requested < WM.SIM.request; })[0];
+  }
+  function legs(r) { return '<div class="legs"><div><i></i><b>' + WM.place(r.from).name + '</b></div><div><i></i><b>' + WM.place(r.to).name + '</b></div></div>'; }
+  function earned(list) { return list.reduce(function (a, r) { return a + WM.driverShare(r); }, 0); }
+  function done(s) { return s.rides.filter(function (r) { return r.driverId === WM.ME && r.status === 'completed'; }); }
+
+  function viewRoad(s) {
+    var me = WM.driver(s, WM.ME), r = mine(s), req = ui.online && !r ? incoming(s) : null;
+    if (me.status !== 'active') {
+      return '<h1>Account on hold</h1><div class="alert red" data-i="x">Operations has suspended this account, so you cannot receive trips.</div>';
+    }
+    var h = '<div class="status"><div><b>' + (ui.online ? 'You are online' : 'You are offline') + '</b><span>' + WM.esc(me.name) + ' · ' + WM.esc(me.plate) + '</span></div>' +
+      '<button type="button" class="btn ' + (ui.online ? '' : 'or') + ' sm" data-act="toggle" data-i="power"' + (r ? ' disabled' : '') + '>' + (ui.online ? 'Go offline' : 'Go online') + '</button></div>';
+
+    if (r) {
+      var idx = ['accepted', 'arrived', 'riding'].indexOf(r.status);
+      h += '<div class="steps" style="grid-template-columns:repeat(3,1fr)">' + ['To pickup', 'Waiting', 'Driving'].map(function (n, i) { return '<span class="' + (i <= idx ? 'done' : '') + '">' + n + '</span>'; }).join('') + '</div>' +
+        '<h1>' + ['Drive to the pickup', 'Wait for your rider', 'Drive to the drop-off'][idx] + '</h1>' +
+        '<div class="box">' + legs(r) + '<p class="small mut" style="margin-top:8px">' + WM.esc(r.rider) + ' · ' + r.km.toFixed(1) + ' km · ' + (r.pay === 'cash' ? 'collect ' + WM.money(r.fare) + ' in cash' : 'paid in the app') + '</p></div>' +
+        '<button type="button" class="btn or wide" data-act="step">' + ['I have arrived', 'Start the trip', 'End the trip'][idx] + '</button>';
+      if (idx < 2) h += '<button type="button" class="btn danger wide" data-act="drop">Cancel this trip</button>';
+      return h;
+    }
+    if (req) {
+      return h + '<div class="request" role="alert"><div class="row between"><span class="eyebrow">New trip request</span><b id="count"></b></div>' +
+        '<div class="progress"><i id="bar"></i></div>' +
+        '<div class="row between"><div class="big">' + WM.money(req.fare * (1 - WM.RATE.commission)) + '</div><div class="small mut" style="text-align:right">your share<br>' + req.km.toFixed(1) + ' km · ' + req.min + ' min</div></div>' +
+        legs(req) + '<div class="row"><button type="button" class="btn line grow" data-act="decline" data-id="' + req.id + '">Pass</button>' +
+        '<button type="button" class="btn or grow" data-act="accept" data-id="' + req.id + '">Accept</button></div></div>';
+    }
+    var today = done(s).filter(function (x) { return WM.sameDay(x.t.completed, Date.now()); });
+    h += ui.online ? '<div class="searching"></div><p class="mut">Waiting for requests. Book a ride in another tab, or a sample request will arrive shortly.</p>' :
+      '<div class="alert" data-i="bell">Go online to receive trips. A sound plays when one arrives.</div>';
+    h += '<div class="stats"><div><b>' + WM.money(earned(today)) + '</b><span>Today</span></div><div><b>' + today.length + '</b><span>Trips</span></div><div><b>' + me.rating.toFixed(1) + '</b><span>Rating</span></div></div>';
+    if (s.surge > 1) h += '<div class="alert" data-i="bolt">Busy-time pricing is on: fares are ×' + s.surge.toFixed(1) + '.</div>';
+    return h;
+  }
+
+  function viewEarnings(s) {
+    var all = done(s), now = Date.now(), days = [];
+    for (var i = 6; i >= 0; i--) {
+      var t = now - i * 86400000;
+      days.push({ label: new Date(t).toLocaleDateString([], { weekday: 'short' }), sum: earned(all.filter(function (r) { return WM.sameDay(r.t.completed, t); })) });
+    }
+    var max = Math.max.apply(null, days.map(function (d) { return d.sum; })) || 1;
+    var list = all.filter(function (r) { return ui.range === 'week' ? now - r.t.completed < 7 * 86400000 : WM.sameDay(r.t.completed, now); }).reverse();
+    var tips = list.reduce(function (a, r) { return a + (r.tip || 0); }, 0);
+    var unpaid = earned(all.filter(function (r) { return r.t.completed > s.paidUpTo; }));
+    return '<h1>Earnings</h1><div class="seg">' + [['today', 'Today'], ['week', 'Last 7 days']].map(function (o) {
+      return '<button type="button" data-range="' + o[0] + '" class="' + (ui.range === o[0] ? 'on' : '') + '">' + o[1] + '</button>';
+    }).join('') + '</div>' +
+      '<div><div class="big">' + WM.money(earned(list)) + '</div><p class="small mut">' + list.length + ' trips · tips ' + WM.money(tips) + ' · after ' + Math.round(WM.RATE.commission * 100) + '% commission</p></div>' +
+      '<div class="box bars" style="height:160px">' + days.map(function (d) { return '<div title="' + WM.money(d.sum) + '"><i style="height:' + Math.round(d.sum / max * 100) + 'px"></i>' + d.label + '</div>'; }).join('') + '</div>' +
+      '<div class="box row between"><span><b>Next payout</b><br><span class="small mut">Not yet paid to your bank</span></span><span class="big" style="font-size:30px">' + WM.money(unpaid) + '</span></div>' +
+      '<div>' + (list.length ? list.slice(0, 20).map(function (r) {
+        return '<div class="item"><b>' + WM.place(r.from).name + ' → ' + WM.place(r.to).name + '</b><span class="amt">' + WM.money(WM.driverShare(r)) + '</span>' +
+          '<span class="small mut">' + WM.day(r.t.completed) + ', ' + WM.clock(r.t.completed) + ' · fare ' + WM.money(r.fare) + (r.tip ? ' · tip ' + WM.money(r.tip) : '') + '</span>' +
+          '<span>' + (r.refunded ? '<span class="chip red">Refunded</span>' : '') + '</span></div>';
+      }).join('') : '<p class="mut">No trips yet today.</p>') + '</div>';
+  }
+
+  function viewApply() {
+    if (ui.applied) return '<h1>Application sent</h1><div class="alert green" data-i="check">Operations will check your documents. You can see it in the console under Drivers.</div><a class="btn wide" href="admin.html#drivers">Open the console</a>';
+    return '<h1>Apply to drive</h1><p class="mut">Use made-up details: this is a demo and nothing is sent anywhere.</p>' +
+      '<form id="apply" style="display:grid;gap:12px">' +
+      '<label class="f">Full name<input class="ctl" name="name" required maxlength="40" autocomplete="off"></label>' +
+      '<label class="f">Vehicle<input class="ctl" name="car" required maxlength="40" placeholder="e.g. white electric hatchback" autocomplete="off"></label>' +
+      '<label class="f">Plate number<input class="ctl" name="plate" required maxlength="10" autocomplete="off"></label>' +
+      '<label class="f">Car type<select class="ctl" name="tier"><option value="standard">Standard</option><option value="comfort">Comfort</option><option value="xl">XL</option></select></label>' +
+      [['licence', 'Driving licence'], ['insurance', 'Vehicle insurance'], ['background', 'Background check'], ['inspection', 'Vehicle inspection']].map(function (d) {
+        return '<label class="row"><input type="checkbox" name="' + d[0] + '" checked> ' + d[1] + ' attached</label>';
+      }).join('') +
+      '<button class="btn or wide" type="submit">Send application</button></form>';
+  }
+
+  var NOTES = {
+    offline: ['Driver app', 'Go online to get trips', 'Press go online. A sound plays when a request comes in. Book a ride from the rider app in another tab, or wait for a sample request.', ['Go online', 'See earnings']],
+    online: ['Waiting', 'Ready for requests', 'Riders nearby can now be matched with you. Requests appear here with a 15-second countdown.', ['Book from the rider app']],
+    req: ['New request', 'Accept or pass', 'Your share is shown after the ' + Math.round(WM.RATE.commission * 100) + '% commission. Passing never affects your rating.', ['Accept', 'Pass']],
+    accepted: ['To pickup', 'Drive to the rider', 'The rider sees you move on their map. Press the button when you reach the pickup.', []],
+    arrived: ['Waiting', 'Rider getting in', 'Start the trip once the rider is in the car.', []],
+    riding: ['On the trip', 'Drive to the drop-off', 'End the trip at the destination. Your share is added to today\'s earnings straight away.', []],
+    earnings: ['Earnings', 'Know what you made', 'Today and the last 7 days, per trip, after commission. Operations sends the payout from the console.', ['Switch to 7 days']],
+    apply: ['Join', 'Apply to drive', 'Send your details and documents. The application appears in the console under Drivers, where operations approve it.', ['Send an application', 'Approve it in the console']],
+    suspended: ['On hold', 'Account suspended', 'Operations suspended this account. Reinstate it from the console.', []]
+  };
+
+  function render(s) {
+    if (ui.online) WM.heartbeat(true);
+    var r = mine(s), req = ui.online && !r && WM.driver(s, WM.ME).status === 'active' ? incoming(s) : null;
+    if (r) demoSent = true; /* no sample request once you have had a real one */
+
+    if (ui.tab === 'road' && ui.online && !r && !req && !demoSent && Date.now() - onlineSince > 6000 && WM.driver(s, WM.ME).status === 'active' &&
+      !s.rides.some(function (x) { return x.status === 'requested'; })) {
+      demoSent = true;
+      WM.update(function (st) { WM.createRide(st, { rider: 'Jordan Lee', from: 'square', to: 'hospital', tier: 'standard', pay: 'card', demo: true }); });
+      s = WM.load(); req = incoming(s);
+    }
+    if (req && chimed !== req.id) { chimed = req.id; chime(); }
+
+    var sig = JSON.stringify([ui, s.surge, WM.driver(s, WM.ME).status, r && [r.id, r.status], req && req.id, s.rides.map(function (x) { return x.status + x.refunded + x.tip; }).join(), s.paidUpTo]);
+    /* the application form is left alone while it is on screen */
+    if (sig !== last && !(ui.tab === 'apply' && $('apply'))) {
+      last = sig;
+      WM.swap($('body'), ui.tab === 'earnings' ? viewEarnings(s) : ui.tab === 'apply' ? viewApply() : viewRoad(s), ui.tab + ui.applied + (r ? r.status : req ? 'req' : ui.online));
+    }
+    if (req && $('bar')) {
+      var left = Math.max(0, WM.SIM.request - (Date.now() - req.t.requested));
+      $('bar').style.width = (left / WM.SIM.request * 100) + '%';
+      $('count').textContent = Math.ceil(left / 1000) + 's';
+    }
+    var nk = ui.tab !== 'road' ? ui.tab : WM.driver(s, WM.ME).status !== 'active' ? 'suspended' : r ? r.status : req ? 'req' : ui.online ? 'online' : 'offline';
+    WM.sidenote(nk, NOTES[nk]);
+    var show = r || req;
+    WM.drawMap($('map'), show ? { from: show.from, to: show.to, rides: r ? [r] : [], focus: true, searching: !r } : { idle: ui.online });
+  }
+
+  var run;
+  document.querySelector('.tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]');
+    if (!b) return;
+    ui.tab = b.dataset.tab; ui.applied = false; last = ''; $('body').innerHTML = '';
+    document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    run();
+  });
+
+  $('body').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var d = b.dataset;
+    if (d.range) ui.range = d.range;
+    else if (d.act === 'toggle') {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!audio && Ctx) audio = new Ctx();
+      setOnline(!ui.online);
+    } else if (d.act === 'accept') {
+      WM.update(function (s) {
+        var r = WM.ride(s, d.id);
+        if (r.status !== 'requested') return WM.toast('That trip is no longer available');
+        r.demo = false;
+        WM.assign(s, r, WM.ME, true);
+      });
+    } else if (d.act === 'decline') {
+      WM.update(function (s) {
+        var r = WM.ride(s, d.id);
+        if (r.demo) WM.advance(s, r, 'cancelled');
+        else { r.declinedByYou = true; r.t.declined = Date.now(); }
+      });
+      WM.toast('Passed. Your rating is not affected.');
+    } else if (d.act === 'step') {
+      WM.update(function (s) {
+        var r = mine(s);
+        if (!r) return;
+        var next = { accepted: 'arrived', arrived: 'riding', riding: 'completed' }[r.status];
+        WM.advance(s, r, next);
+        if (next === 'completed') WM.toast('Trip complete. You earned ' + WM.money(WM.driverShare(r)));
+      });
+    } else if (d.act === 'drop') {
+      WM.update(function (s) { var r = mine(s); if (r) WM.advance(s, r, 'cancelled'); });
+    } else return;
+    last = '';
+    run();
+  });
+
+  $('body').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = new FormData(e.target);
+    var name = f.get('name').trim(), car = f.get('car').trim(), plate = f.get('plate').trim().toUpperCase();
+    if (!name || !car || !plate) return WM.toast('Fill in your name, vehicle and plate');
+    WM.update(function (s) {
+      s.drivers.push({
+        id: 'd' + Date.now(), name: name, car: car, plate: plate, tier: f.get('tier'), rating: 0, status: 'pending', trips: 0,
+        docs: { licence: !!f.get('licence'), insurance: !!f.get('insurance'), background: !!f.get('background'), inspection: !!f.get('inspection') }
+      });
+      WM.note(s, name + ' sent a driver application');
+    });
+    ui.applied = true; last = ''; $('body').innerHTML = '';
+    run();
+  });
+
+  window.addEventListener('pagehide', function () { WM.heartbeat(false); });
+  WM.paintIcons();
+  WM.demobar('driver');
+  if (ui.online) WM.heartbeat(true);
+  run = WM.live(render, 300);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operations · Waymark</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23101c2e'/%3E%3Cpath d='M7 23V11h9v10h9V9' fill='none' stroke='%23cfe0f5' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+.console{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:calc(100vh - 58px)}
+.side{background:var(--navy);color:#c4cedb;display:flex;flex-direction:column;padding:14px 0}
+.side button{display:flex;align-items:center;gap:11px;padding:11px 18px;font:700 16px var(--disp);letter-spacing:.09em;text-transform:uppercase;text-align:left;border-left:4px solid transparent}
+.side button:hover{background:var(--navy2);color:#fff}
+.side button.on{background:var(--navy2);color:#fff;border-color:var(--or)}
+.side em{margin-left:auto;font-style:normal;background:var(--or);color:#fff;padding:0 7px;font-size:13px}
+.side .foot{margin-top:auto;padding-top:20px}
+.content{padding:22px 24px 40px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.content h1{font-size:34px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border:1.5px solid var(--navy)}
+.kpis div{padding:14px 16px;border-left:1.5px solid var(--rule)}
+.kpis div:first-child{border-left:0}
+.kpis b{display:block;font:700 32px/1.1 var(--disp)}
+.kpis span{font:700 12px var(--disp);letter-spacing:.11em;text-transform:uppercase;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:#fff;border:1.5px solid var(--rule);min-width:0}
+.card>h2{font-size:19px;padding:12px 14px;border-bottom:1.5px solid var(--rule);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.card .pad{padding:14px}
+.card .stage{height:400px}
+.feed{max-height:262px;overflow:auto}
+.feed div{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:8px 14px;border-bottom:1px solid var(--rule);font-size:14px}
+table.data{width:100%;border-collapse:collapse;font-size:14px}
+.data th{text-align:left;padding:9px 12px;font:700 12px var(--disp);letter-spacing:.11em;text-transform:uppercase;color:var(--mut);border-bottom:2px solid var(--navy);white-space:nowrap}
+.data th button{font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit}
+.data th button.on{color:var(--or-d)}
+.data td{padding:9px 12px;border-bottom:1px solid var(--rule)}
+.data tr[data-ride]{cursor:pointer}
+.data tr[data-ride]:hover,.data tr.sel{background:var(--or-t)}
+.data .r{text-align:right}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+.tools .ctl{margin:0;width:auto;min-width:200px;flex:1 1 220px;min-height:40px}
+.tools .seg{flex:0 1 auto}
+.drivers{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.docs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:12px 0}
+.docs span{display:flex;gap:6px;align-items:center;font-size:13px}
+.docs .ok svg{color:var(--green)}.docs .no{color:var(--red)}
+.detail{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--paper);border-left:3px solid var(--navy);overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px;z-index:50}
+input[type=range]{accent-color:var(--or);width:100%}
+@media (max-width:1100px){.grid2{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(3,1fr)}.kpis div{border-top:1.5px solid var(--rule)}}
+@media (max-width:820px){
+  .console{grid-template-columns:minmax(0,1fr);align-content:start}
+  .side{flex-direction:row;overflow-x:auto;padding:0}
+  .side button{border-left:0;border-bottom:4px solid transparent;padding:11px 12px;font-size:14px;white-space:nowrap}
+  .side button svg.i{display:none}
+  .side .foot{margin:0;padding:0}
+  .content{padding:16px 12px 32px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .card .stage{height:270px}
+  .data thead{display:none}
+  .data,.data tbody,.data tr,.data td{display:block;width:100%}
+  .data tr{padding:8px 0;border-bottom:1.5px solid var(--rule)}
+  .data td{display:flex;justify-content:space-between;gap:14px;border:0;padding:2px 12px;text-align:right}
+  .data td:before{content:attr(data-l);font:700 12px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);text-align:left}
+}
+/* light, dense console */
+.console{min-height:calc(100vh - 64px)}
+.side{background:#fff;color:var(--ink);border-right:1.5px solid var(--rule);padding:14px 10px;gap:2px}
+.side button{border-left:0;border-radius:999px;padding:9px 14px;font:600 14.5px var(--sans);letter-spacing:0;text-transform:none;color:var(--mut)}
+.side button:hover{background:var(--paper);color:var(--ink)}
+.side button.on{background:var(--ink);color:var(--lime)}
+.side em{background:var(--lime);color:var(--ink);border-radius:999px;font-weight:700}
+.content{padding-bottom:100px}
+.content h1{font-size:40px}
+.kpis{border-radius:20px;overflow:hidden;border-width:1.5px}
+.kpis b{font:700 30px/1.1 var(--disp);letter-spacing:-.03em}
+.kpis span{font:600 12px var(--sans);letter-spacing:0;text-transform:none}
+.kpis div:nth-child(2){background:var(--lime)}
+.kpis div:nth-child(2) span{color:#33496a}
+.card{border-radius:20px;overflow:hidden}
+.card>h2{font-size:18px;letter-spacing:-.02em}
+.data th{font:600 12px var(--sans);letter-spacing:.04em;border-bottom:1.5px solid var(--ink)}
+.data tr[data-ride]:hover,.data tr.sel{background:var(--or-t)}
+.detail{border-left:1.5px solid var(--ink);border-radius:24px 0 0 24px;box-shadow:-20px 0 50px rgba(16,28,46,.18);animation:slidein .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes slidein{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.tools .ctl{border-radius:999px;padding-left:18px}
+input[type=range]{accent-color:var(--ink)}
+@media (max-width:900px){.console{min-height:0}.side{border-right:0;border-bottom:1.5px solid var(--rule);padding:8px}.side button{padding:8px 12px;font-size:13.5px}.detail{border-radius:0}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="index.html" aria-label="Waymark home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#101c2e"/><path d="M7 23V11h9v10h9V9" fill="none" stroke="#cfe0f5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>waymark</span></a>
+  <nav aria-label="Demo apps">
+    <a href="rider.html" data-i="user">Ride</a>
+    <a href="driver.html" data-i="car">Drive</a>
+    <a href="admin.html" class="on" data-i="grid">Operations</a>
+  </nav>
+</header>
+
+<div class="console">
+  <nav class="side" id="side" aria-label="Console sections"></nav>
+  <main class="content" id="content"></main>
+</div>
+<aside class="detail" id="detail" aria-label="Ride details" hidden></aside>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var VIEWS = [['today', 'Today', 'grid'], ['rides', 'Rides', 'list'], ['drivers', 'Drivers', 'users'], ['payments', 'Payments', 'card'], ['pricing', 'Pricing', 'bolt']];
+  var ui = { view: 'today', filter: 'all', q: '', sort: 'time', sel: null };
+  var hash = location.hash.slice(1);
+  if (VIEWS.some(function (v) { return v[0] === hash; })) ui.view = hash;
+  var last = '', lastSide = '', lastDetail = '';
+
+  var CHIP = { requested: 'amber', accepted: 'or', arrived: 'or', riding: 'or', completed: 'green', cancelled: '' };
+  var LABEL = { requested: 'Requested', accepted: 'On the way', arrived: 'At pickup', riding: 'Riding', completed: 'Completed', cancelled: 'Cancelled' };
+  function chip(r) { return r.refunded ? '<span class="chip red">Refunded</span>' : '<span class="chip ' + CHIP[r.status] + '">' + LABEL[r.status] + '</span>'; }
+  function name(s, id) { var d = id && WM.driver(s, id); return d ? WM.esc(d.name) : '–'; }
+  function sum(list, fn) { return list.reduce(function (a, x) { return a + fn(x); }, 0); }
+  function paid(r) { return r.status === 'completed' && !r.refunded; }
+  function route(r) { return WM.place(r.from).name + ' → ' + WM.place(r.to).name; }
+
+  function viewToday(s) {
+    var today = s.rides.filter(function (r) { return WM.sameDay(r.t.requested, Date.now()); });
+    var live = s.rides.filter(WM.isLive), fares = sum(today.filter(paid), function (r) { return r.fare; });
+    return '<div class="head"><h1>Today</h1><span class="mut">' + new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }) + '</span></div>' +
+      (s.rides.some(function (r) { return r.sos && WM.isLive(r); }) ? '<div class="alert red" data-i="phone"><b>SOS raised on a ride in progress. Contact the rider and driver now.</b></div>' : '') +
+      '<div class="kpis">' + [
+        [today.length, 'rides today'], [live.length, 'in progress'],
+        [s.drivers.filter(function (d) { return d.status === 'active'; }).length, 'approved drivers'],
+        [WM.money(fares), 'fares today'], [WM.money(fares * WM.RATE.commission), 'commission today']
+      ].map(function (k) { return '<div><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>' +
+      '<div class="grid2"><div class="card"><h2>Live map<span class="chip">' + live.length + ' active</span></h2><div class="stage"><svg class="map" id="map" role="img" aria-label="Map of rides in progress"></svg></div></div>' +
+      '<div style="display:grid;gap:16px;min-width:0"><div class="card"><h2>In progress</h2>' + (live.length ? live.map(function (r) {
+        return '<button type="button" class="item" data-ride="' + r.id + '" style="padding:10px 14px"><b>' + route(r) + '</b><span>' + chip(r) + '</span><span class="small mut">' + r.id + ' · ' + WM.esc(r.rider) + ' · ' + name(s, r.driverId) + '</span></button>';
+      }).join('') : '<p class="pad mut">No rides right now. Request one from the rider app.</p>') + '</div>' +
+      '<div class="card"><h2>Activity</h2><div class="feed">' + s.log.slice().reverse().map(function (l) {
+        return '<div><span class="mut">' + WM.clock(l.at) + '</span><span>' + WM.esc(l.text) + '</span></div>';
+      }).join('') + '</div></div></div></div>';
+  }
+
+  function ridesRows(s) {
+    var q = ui.q.trim().toLowerCase();
+    var list = s.rides.filter(function (r) {
+      if (ui.filter === 'live' && !WM.isLive(r)) return false;
+      if ((ui.filter === 'completed' || ui.filter === 'cancelled') && r.status !== ui.filter) return false;
+      return !q || [r.id, r.rider, route(r), (r.driverId && WM.driver(s, r.driverId).name) || ''].join(' ').toLowerCase().indexOf(q) >= 0;
+    }).sort(function (a, b) { return ui.sort === 'fare' ? b.fare - a.fare : b.t.requested - a.t.requested; });
+    return list.length ? list.slice(0, 80).map(function (r) {
+      return '<tr data-ride="' + r.id + '" tabindex="0" class="' + (ui.sel === r.id ? 'sel' : '') + '"><td data-l="Ride"><b>' + r.id + '</b></td><td data-l="When">' + WM.day(r.t.requested) + ', ' + WM.clock(r.t.requested) + '</td>' +
+        '<td data-l="Route">' + route(r) + '</td><td data-l="Rider">' + WM.esc(r.rider) + '</td><td data-l="Driver">' + name(s, r.driverId) + '</td><td data-l="Status">' + chip(r) + '</td><td data-l="Fare" class="r">' + WM.money(r.fare) + '</td></tr>';
+    }).join('') : '<tr><td class="mut">No rides match this search.</td></tr>';
+  }
+  function viewRides(s) {
+    return '<div class="head"><h1>Rides</h1><span class="mut">' + s.rides.length + ' on record</span></div><div class="tools">' +
+      '<input class="ctl" id="q" type="search" placeholder="Search ride, person or place" aria-label="Search rides" value="' + WM.esc(ui.q) + '">' +
+      '<div class="seg">' + ['all', 'live', 'completed', 'cancelled'].map(function (f) { return '<button type="button" data-filter="' + f + '" class="' + (ui.filter === f ? 'on' : '') + '">' + (f === 'completed' ? 'Done' : f) + '</button>'; }).join('') + '</div>' +
+      '<div class="seg"><button type="button" data-sort="time" class="' + (ui.sort === 'time' ? 'on' : '') + '">Newest</button><button type="button" data-sort="fare" class="' + (ui.sort === 'fare' ? 'on' : '') + '">Highest fare</button></div></div>' +
+      '<div class="card"><table class="data"><thead><tr><th>Ride</th><th>When</th><th>Route</th><th>Rider</th><th>Driver</th><th>Status</th><th class="r">Fare</th></tr></thead><tbody id="rows">' + ridesRows(s) + '</tbody></table></div>';
+  }
+
+  var DOCS = [['licence', 'Licence'], ['insurance', 'Insurance'], ['background', 'Background'], ['inspection', 'Inspection']];
+  function driverCard(d) {
+    var complete = DOCS.every(function (k) { return d.docs[k[0]]; });
+    return '<div class="card"><div class="pad"><div class="person"><div class="avatar">' + WM.esc(d.name.split(' ').map(function (p) { return p[0]; }).join('').slice(0, 2)) + '</div><div class="grow"><b>' + WM.esc(d.name) + '</b><br><span class="small mut">' + WM.esc(d.car) + '</span></div></div>' +
+      '<div class="row between" style="margin-top:10px"><span class="plate">' + WM.esc(d.plate) + '</span><span class="chip ' + { active: 'green', pending: 'amber', suspended: 'red' }[d.status] + '">' + d.status + '</span></div>' +
+      '<div class="docs">' + DOCS.map(function (k) { return '<span class="' + (d.docs[k[0]] ? 'ok' : 'no') + '">' + WM.icon(d.docs[k[0]] ? 'check' : 'x') + k[1] + '</span>'; }).join('') + '</div>' +
+      '<p class="small mut" style="margin-bottom:10px">' + WM.TIERS[d.tier].name + ' · ' + d.trips + ' trips · ' + (d.rating ? d.rating.toFixed(1) + ' rating' : 'no rating yet') + '</p>' +
+      '<div class="row">' + (d.status === 'pending' ?
+        '<button type="button" class="btn sm or grow" data-approve="' + d.id + '"' + (complete ? '' : ' disabled title="A document is missing"') + '>Approve</button><button type="button" class="btn sm danger grow" data-reject="' + d.id + '">Reject</button>' :
+        '<button type="button" class="btn sm ' + (d.status === 'active' ? 'danger' : 'line') + ' grow" data-suspend="' + d.id + '">' + (d.status === 'active' ? 'Suspend' : 'Reinstate') + '</button>') +
+      '</div></div></div>';
+  }
+  function viewDrivers(s) {
+    var pending = s.drivers.filter(function (d) { return d.status === 'pending'; });
+    return '<div class="head"><h1>Drivers</h1><a class="btn line sm" href="driver.html">Open driver app</a></div>' +
+      '<h2 style="font-size:20px">Waiting for review (' + pending.length + ')</h2>' +
+      (pending.length ? '<div class="drivers">' + pending.map(driverCard).join('') + '</div>' : '<p class="mut">Nothing to review.</p>') +
+      '<h2 style="font-size:20px;margin-top:8px">All other drivers</h2><div class="drivers">' + s.drivers.filter(function (d) { return d.status !== 'pending'; }).map(driverCard).join('') + '</div>';
+  }
+
+  function viewPayments(s) {
+    var done = s.rides.filter(paid), gross = sum(done, function (r) { return r.fare; });
+    var due = s.drivers.map(function (d) {
+      var list = done.filter(function (r) { return r.driverId === d.id && r.t.completed > s.paidUpTo; });
+      return { d: d, n: list.length, amount: sum(list, WM.driverShare) };
+    }).filter(function (x) { return x.n; });
+    var total = sum(due, function (x) { return x.amount; });
+    var methods = [['card', 'Card'], ['wallet', 'Wallet'], ['cash', 'Cash']];
+    return '<div class="head"><h1>Payments</h1><span class="mut">Last 7 days</span></div>' +
+      '<div class="kpis" style="grid-template-columns:repeat(' + 2 + ',1fr)"><div><b>' + WM.money(gross) + '</b><span>fares collected</span></div><div><b>' + WM.money(gross * WM.RATE.commission) + '</b><span>commission</span></div></div>' +
+      '<div class="grid2"><div class="card"><h2>Driver payout<button type="button" class="btn sm or" data-payout' + (due.length ? '' : ' disabled') + '>Pay ' + WM.money(total) + '</button></h2>' +
+      (due.length ? '<table class="data"><thead><tr><th>Driver</th><th>Trips</th><th class="r">Owed</th></tr></thead><tbody>' + due.map(function (x) {
+        return '<tr><td data-l="Driver">' + WM.esc(x.d.name) + '</td><td data-l="Trips">' + x.n + '</td><td data-l="Owed" class="r">' + WM.money(x.amount) + '</td></tr>';
+      }).join('') + '</tbody></table>' : '<p class="pad mut">Everyone is paid up.</p>') + '</div>' +
+      '<div style="display:grid;gap:16px;min-width:0"><div class="card"><h2>By method</h2><div class="pad" style="display:grid;gap:12px">' + methods.map(function (m) {
+        var v = sum(done.filter(function (r) { return r.pay === m[0]; }), function (r) { return r.fare; });
+        return '<div><div class="row between"><b>' + m[1] + '</b><span>' + WM.money(v) + '</span></div><div class="progress"><i style="width:' + (gross ? v / gross * 100 : 0) + '%"></i></div></div>';
+      }).join('') + '</div></div>' +
+      '<div class="card"><h2>Past payouts</h2>' + s.payouts.slice().reverse().map(function (p) {
+        return '<div class="item" style="padding:10px 14px"><b>' + WM.day(p.at) + '</b><span class="amt">' + WM.money(p.amount) + '</span><span class="small mut">' + p.drivers + ' drivers</span></div>';
+      }).join('') + '</div></div></div>';
+  }
+
+  function viewPricing(s) {
+    var q = WM.quote('station', 'airport', 'standard', s.surge);
+    return '<div class="head"><h1>Pricing</h1></div><div class="grid2"><div class="card"><h2>Busy-time multiplier<span class="chip or" id="mult">×' + s.surge.toFixed(1) + '</span></h2><div class="pad">' +
+      '<input type="range" id="surge" min="1" max="2" step="0.1" value="' + s.surge + '" aria-label="Busy-time multiplier">' +
+      '<div class="row between small mut"><span>×1.0 normal</span><span>×2.0 maximum</span></div>' +
+      '<p style="margin-top:12px">Station to airport, Standard: <b id="sample">' + WM.money(q.total) + '</b></p><p class="small mut">Applies to new quotes in the website and rider app. Rides already booked keep their price.</p></div></div>' +
+      '<div class="card"><h2>Rate card</h2><div class="pad"><table class="lines">' + [['Base fare', WM.money(WM.RATE.base)], ['Per kilometre', WM.money(WM.RATE.km)], ['Per minute', WM.money(WM.RATE.min)], ['Minimum fare', WM.money(WM.RATE.minimum)], ['Comfort', '×' + WM.TIERS.comfort.mult], ['XL', '×' + WM.TIERS.xl.mult], ['Commission', Math.round(WM.RATE.commission * 100) + '%']].map(function (l) {
+        return '<tr><td>' + l[0] + '</td><td>' + l[1] + '</td></tr>';
+      }).join('') + '</table></div></div></div>';
+  }
+
+  function detail(s) {
+    var el = $('detail'), r = ui.sel && WM.ride(s, ui.sel);
+    if (!r) { el.hidden = true; lastDetail = ''; return; }
+    var sig = [r.id, r.status, r.refunded, r.driverId, r.tip].join('|');
+    el.hidden = false;
+    if (sig === lastDetail) return;
+    lastDetail = sig;
+    var steps = [['requested', 'Requested'], ['accepted', 'Accepted'], ['arrived', 'At pickup'], ['riding', 'Started'], ['completed', 'Completed'], ['cancelled', 'Cancelled']].filter(function (x) { return r.t[x[0]]; });
+    el.innerHTML = '<div class="row between"><h1 style="font-size:28px">' + r.id + '</h1><button type="button" class="btn line sm" data-close data-i="x">Close</button></div>' +
+      '<div>' + chip(r) + (r.sos ? ' <span class="chip red">SOS raised</span>' : '') + '</div>' +
+      '<div class="box"><b>' + route(r) + '</b><br><span class="small mut">' + WM.esc(r.rider) + ' · driver ' + name(s, r.driverId) + ' · ' + WM.TIERS[r.tier].name + ' · ' + r.pay + '</span></div>' +
+      '<div class="box"><table class="lines">' + r.lines.map(function (l) { return '<tr><td>' + l[0] + '</td><td>' + WM.money(l[1]) + '</td></tr>'; }).join('') + '<tr class="total"><td>Fare</td><td>' + WM.money(r.fare) + '</td></tr></table></div>' +
+      '<div class="box small">' + steps.map(function (x) { return '<div class="row between"><span>' + x[1] + '</span><span class="mut">' + WM.day(r.t[x[0]]) + ', ' + WM.clock(r.t[x[0]]) + '</span></div>'; }).join('') + '</div>' +
+      (WM.isLive(r) ? '<button type="button" class="btn danger wide" data-cancel="' + r.id + '">Cancel ride</button>' : '') +
+      (paid(r) ? '<button type="button" class="btn danger wide" data-refund="' + r.id + '">Refund ' + WM.money(r.fare) + '</button>' : '');
+    WM.paintIcons(el);
+  }
+
+  function side(s) {
+    var pending = s.drivers.filter(function (d) { return d.status === 'pending'; }).length;
+    var sig = ui.view + pending;
+    if (sig === lastSide) return;
+    lastSide = sig;
+    $('side').innerHTML = VIEWS.map(function (v) {
+      return '<button type="button" data-view="' + v[0] + '" class="' + (ui.view === v[0] ? 'on' : '') + '">' + WM.icon(v[2]) + v[1] + (v[0] === 'drivers' && pending ? '<em>' + pending + '</em>' : '') + '</button>';
+    }).join('') + '<div class="foot"><button type="button" data-reset>' + WM.icon('reset') + 'Reset demo</button></div>';
+  }
+
+  function render(s) {
+    side(s);
+    var data = s.rides.map(function (r) { return r.status + r.refunded + r.tip + (r.sos ? 1 : 0); }).join() + s.drivers.map(function (d) { return d.status; }).join() + s.paidUpTo + s.log.length;
+    var sig = ui.view + '|' + (ui.view === 'pricing' ? s.surge : data);
+    if (sig !== last && !(document.activeElement && (document.activeElement.id === 'q' || document.activeElement.id === 'surge') && last.indexOf(ui.view) === 0)) {
+      last = sig;
+      WM.swap($('content'), { today: viewToday, rides: viewRides, drivers: viewDrivers, payments: viewPayments, pricing: viewPricing }[ui.view](s), ui.view);
+    } else if (sig !== last && $('rows')) {
+      last = sig;
+      $('rows').innerHTML = ridesRows(s);
+    }
+    if ($('map')) WM.drawMap($('map'), { rides: s.rides.filter(function (r) { return WM.isLive(r); }), many: true });
+    detail(s);
+  }
+
+  var run;
+  function redraw() { last = ''; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); run(); }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-view],[data-filter],[data-sort],[data-ride],[data-close],[data-approve],[data-reject],[data-suspend],[data-payout],[data-refund],[data-cancel],[data-reset]');
+    if (!el || el.disabled) return;
+    var d = el.dataset;
+    if (d.view) { ui.view = d.view; ui.sel = null; history.replaceState(null, '', '#' + d.view); window.scrollTo(0, 0); }
+    else if (d.filter) ui.filter = d.filter;
+    else if (d.sort) ui.sort = d.sort;
+    else if (d.ride) ui.sel = d.ride;
+    else if ('close' in d) ui.sel = null;
+    else if (d.approve) { WM.update(function (s) { var x = WM.driver(s, d.approve); x.status = 'active'; x.rating = 5; WM.note(s, x.name + ' was approved to drive'); }); WM.toast('Driver approved'); }
+    else if (d.reject) { WM.update(function (s) { var x = WM.driver(s, d.reject); WM.note(s, x.name + ' was not approved'); s.drivers.splice(s.drivers.indexOf(x), 1); }); WM.toast('Application rejected'); }
+    else if (d.suspend) WM.update(function (s) { var x = WM.driver(s, d.suspend); x.status = x.status === 'active' ? 'suspended' : 'active'; WM.note(s, x.name + (x.status === 'active' ? ' was reinstated' : ' was suspended')); });
+    else if ('payout' in d) {
+      WM.update(function (s) {
+        var list = s.rides.filter(function (r) { return paid(r) && r.t.completed > s.paidUpTo; });
+        var ids = {};
+        list.forEach(function (r) { ids[r.driverId] = 1; });
+        s.payouts.push({ at: Date.now(), amount: WM.round(sum(list, WM.driverShare)), drivers: Object.keys(ids).length });
+        s.paidUpTo = Date.now();
+        WM.note(s, 'Driver payout sent');
+      });
+      WM.toast('Payout recorded (demo, no money moves)');
+    } else if (d.refund) { WM.update(function (s) { var r = WM.ride(s, d.refund); r.refunded = true; WM.note(s, 'Refunded ' + WM.money(r.fare) + ' on ' + r.id); }); WM.toast('Refund recorded'); }
+    else if (d.cancel) WM.update(function (s) { var r = WM.ride(s, d.cancel); if (WM.isLive(r)) WM.advance(s, r, 'cancelled'); });
+    else if ('reset' in d) { WM.reset(); ui.sel = null; lastSide = ''; WM.toast('Demo data reset'); }
+    redraw();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && ui.sel) { ui.sel = null; redraw(); }
+    var row = e.target.closest && e.target.closest('tr[data-ride]');
+    if (row && e.key === 'Enter') { ui.sel = row.dataset.ride; redraw(); }
+  });
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'q') { ui.q = e.target.value; $('rows').innerHTML = ridesRows(WM.load()); }
+    if (e.target.id === 'surge') {
+      var v = Number(e.target.value);
+      WM.update(function (s) { s.surge = v; });
+      $('mult').textContent = '×' + v.toFixed(1);
+      $('sample').textContent = WM.money(WM.quote('station', 'airport', 'standard', v).total);
+    }
+  });
+
+  WM.paintIcons();
+  WM.demobar('admin');
+  run = WM.live(render, 500);
+})();
+</script>
+</body>
+</html>

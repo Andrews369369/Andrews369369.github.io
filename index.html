@@ -183,7 +183,7 @@ section{padding:96px 0}
 .lead2{color:var(--muted);max-width:720px;margin:-18px 0 30px;font-size:17px}
 .demos{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
 .dm{display:flex;flex-direction:column;padding:12px;border-radius:22px}
-.dm.d1{grid-column:span 7}.dm.d2{grid-column:span 5}.dm.d3{grid-column:span 5}.dm.d4{grid-column:span 7}.dm.d5{grid-column:span 12}.dm.d5 p{max-width:720px}
+.dm.d1{grid-column:span 7}.dm.d2{grid-column:span 5}.dm.d3{grid-column:span 5}.dm.d4{grid-column:span 7}.dm.d5,.dm.d6{grid-column:span 12}.dm.d5 p,.dm.d6 p{max-width:720px}
 .frame{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--frame);flex:none;display:flex;flex-direction:column}
 .fx .frame{clip-path:inset(12% 8% 12% 8% round 14px);transition:clip-path 1.3s var(--ease)}.fx .in .frame{clip-path:inset(0 0 0 0 round 14px)}
 .fbar{display:flex;align-items:center;gap:6px;padding:9px 12px;border-bottom:1px solid var(--line);font:500 11px var(--mono);color:var(--muted);background:var(--s2)}
@@ -251,7 +251,7 @@ section{padding:96px 0}
 #pre .pt{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 #pre i{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
 /* responsive */
-@media (max-width:1000px){.dm.d1,.dm.d2,.dm.d3,.dm.d4{grid-column:span 6}.dm.d5{grid-column:span 12}}
+@media (max-width:1000px){.dm.d1,.dm.d2,.dm.d3,.dm.d4{grid-column:span 6}.dm.d5,.dm.d6{grid-column:span 12}}
 @media (max-width:900px){
  .s8,.s4{grid-column:span 12}
  .g3,.pg{grid-template-columns:1fr}.vis{min-height:300px}
@@ -262,7 +262,7 @@ section{padding:96px 0}
  .hero{min-height:auto;padding-top:100px}
  section{padding:68px 0}.stmt{padding:84px 0}
 }
-@media (max-width:700px){.dm.d1,.dm.d2,.dm.d3,.dm.d4,.dm.d5{grid-column:span 12}.stats{grid-template-columns:1fr}.stats div{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.big{padding:52px 20px}.hero .card.s8{padding:28px!important}}
+@media (max-width:700px){.dm.d1,.dm.d2,.dm.d3,.dm.d4,.dm.d5,.dm.d6{grid-column:span 12}.stats{grid-template-columns:1fr}.stats div{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.big{padding:52px 20px}.hero .card.s8{padding:28px!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.fx .frame{clip-path:none}}
 </style>
 </head>
@@ -472,6 +472,11 @@ section{padding:96px 0}
    <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>andrews369369.github.io/crm</span><em>live</em></div><div class="view"><div class="ph">Loading preview</div></div></div>
    <div class="dt"><div><h3>Leadflow, <em>AI lead CRM</em></h3><p>An AI front desk for eight kinds of service business, from clinics and salons to car dealers and law firms. One inbox for WhatsApp, Instagram, web, email and calls, with instant replies, explainable lead scores, self-booking and call summaries.</p></div><span class="arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div>
    <div class="chips"><span>8 industries</span><span>Lead scoring</span><span>Self-booking</span><span>Pipeline</span></div>
+  </a>
+  <a class="card dm d6" data-rv href="waymark/" data-src="waymark/">
+   <div class="frame"><div class="fbar"><i></i><i></i><i></i><span>andrews369369.github.io/waymark</span><em>live</em></div><div class="view"><div class="ph">Loading preview</div></div></div>
+   <div class="dt"><div><h3>Waymark, <em>ride-hailing platform</em></h3><p>A website with a rider app, a driver app and an operations console that stay in step across browser tabs: upfront fares, live car tracking, trip requests, earnings, driver approval and refunds. Concept demo with made-up data and no real payments.</p></div><span class="arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div>
+   <div class="chips"><span>JavaScript</span><span>SVG maps</span><span>Rider + driver + console</span><span>Responsive</span></div>
   </a>
  </div>
 </section>
