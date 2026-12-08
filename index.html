@@ -868,7 +868,9 @@ mm.add("all",function(){
  function w(j){return Math.min(1,Math.max(0,(st.p-j-.1)/.8))}
  function lay(){track.style.transform="none";var H=Math.max.apply(null,pcs.map(function(c){return c.offsetHeight}));track.style.height=H+"px";
   /* shorter screens: scale the whole frame down so the card always fits under the heading */
-  var room=innerHeight-track.offsetTop-26,k=Math.min(1,room/H);track.style.transform=k<1?"scale("+k.toFixed(3)+")":"none";track.style.transformOrigin="50% 0"}
+  /* big screens: scale the frame up to fill the space (up to 2.3x) and centre it vertically */
+  var room=innerHeight-track.offsetTop-30,W0=track.offsetWidth,k=Math.min(room/H,(innerWidth*.9)/W0,2.3),dy=Math.max(0,(room-H*k)/2);
+  track.style.transformOrigin="50% 0";track.style.transform=Math.abs(k-1)<.01&&dy<1?"none":"translateY("+dy.toFixed(1)+"px) scale("+k.toFixed(3)+")"}
  function draw(){
   pcs.forEach(function(c,i){var tf="none",u=0;
    if(i<=st.p+1e-6){if(i<n-1){u=w(i);tf=MV[i%3].f(u,-1)}}
